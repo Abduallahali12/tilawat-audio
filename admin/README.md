@@ -3,8 +3,8 @@
 صفحة ثابتة (HTML/CSS/JS بلا سيرفر وبلا أدوات بناء) تُنشر على GitHub Pages، وتكتب مباشرة في هذا المستودع عبر GitHub API بحساب عبد الله.
 
 - الرابط: https://abduallahali12.github.io/tilawat-audio/admin/
-- ملف المحتوى: [`/content.json`](../content.json) — الأقسام والمواد وترتيبها وحالة النشر.
-- الملفات الصغيرة (حتى ٢٠ ميجابايت) تُرفع إلى `/media/<القسم>/`.
+- ملف المحتوى: [`/data/section-materials.json`](../data/section-materials.json) — كل المواد بحقول التطبيق نفسها (id · section · title · fileName · mediaType · fileSize · url · folderId · lessonGroupId · sortOrder) مع `published` و`notes`.
+- الملفات الصغيرة (حتى ٢٠ ميجابايت) تُرفع إلى `/media/<القسم>/` وتُضاف إلى نفس الملف.
 - الملفات الكبيرة تُرفع على إصدارات المستودع (Releases) بالوسم `content-<القسم>`، ثم تُختار من داخل اللوحة.
 
 ## الدخول

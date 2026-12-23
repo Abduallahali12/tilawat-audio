@@ -5,7 +5,7 @@ const CFG = {
   owner: 'Abduallahali12',
   repo: 'tilawat-audio',
   branch: 'main',
-  contentPath: 'content.json',
+  contentPath: 'data/section-materials.json',
   mediaDir: 'media',
   directLimit: 20 * 1024 * 1024,   // أقصى حجم يُرفع مباشرة من المتصفح
   hashLimit: 200 * 1024 * 1024,
@@ -14,6 +14,86 @@ const CFG = {
 };
 
 const saveState = { saving: false };
+
+const SECTIONS = [
+  { id: 'full-quran', title: 'المصحف الكامل', order: 1 },
+  { id: 'selected-recitations', title: 'التلاوات المختارة', order: 2 },
+  { id: 'lessons', title: 'الدروس والبرامج', order: 3 },
+  { id: 'khutbas', title: 'الخطب', order: 4 },
+  { id: 'videos', title: 'المرئيات', order: 5 },
+  { id: 'adhan-makkah', title: 'مؤذنو مكة', order: 6 },
+  { id: 'adhan-madinah', title: 'مؤذنو المدينة', order: 7 },
+  { id: 'scientific-books', title: 'الكتب العلمية', order: 8 },
+  { id: 'scientific-texts', title: 'المتون العلمية', order: 9 },
+  { id: 'ruqyah', title: 'الرقية الشرعية', order: 10 },
+  { id: 'adhkar', title: 'الأذكار', order: 11 },
+  { id: 'tafsir', title: 'التفسير', order: 12 },
+];
+
+const MEDIA_TYPE = {
+  audio: 'audio/mpeg',
+  video: 'video/mp4',
+  pdf: 'application/pdf',
+  image: 'image/jpeg',
+  other: 'application/octet-stream',
+};
+
+function kindFromMedia(t) {
+  t = (t || '').toLowerCase();
+  if (t.startsWith('audio')) return 'audio';
+  if (t.startsWith('video')) return 'video';
+  if (t === 'application/pdf') return 'pdf';
+  if (t.startsWith('image')) return 'image';
+  return 'other';
+}
+
+function fromRemote(x) {
+  return {
+    id: x.id,
+    section: x.section,
+    title: x.title || '',
+    kind: kindFromMedia(x.mediaType),
+    mediaType: x.mediaType || 'application/octet-stream',
+    url: x.url || '',
+    fileName: x.fileName || '',
+    size: x.fileSize || 0,
+    published: x.published !== false,
+    notes: x.notes || '',
+    order: x.sortOrder || 0,
+    folderId: x.folderId ?? null,
+    lessonGroupId: x.lessonGroupId ?? null,
+    lessonDate: x.lessonDate ?? null,
+    lessonTime: x.lessonTime ?? null,
+    updatedAt: x.updatedAt || '',
+    assetId: x.assetId ?? null,
+    release: x.release ?? null,
+    path: x.path ?? null,
+  };
+}
+
+function toRemote(m) {
+  const out = {
+    id: m.id,
+    section: m.section,
+    title: m.title,
+    fileName: m.fileName || '',
+    mediaType: m.mediaType || MEDIA_TYPE[m.kind] || 'application/octet-stream',
+    fileSize: m.size || 0,
+    url: m.url || '',
+    folderId: m.folderId ?? null,
+    lessonGroupId: m.lessonGroupId ?? null,
+    lessonDate: m.lessonDate ?? null,
+    lessonTime: m.lessonTime ?? null,
+    sortOrder: m.order || 0,
+    updatedAt: m.updatedAt || new Date().toISOString(),
+    published: m.published !== false,
+    notes: m.notes || '',
+  };
+  if (m.assetId) out.assetId = m.assetId;
+  if (m.release) out.release = m.release;
+  if (m.path) out.path = m.path;
+  return out;
+}
 
 const LS = {
   token: 'tilawat_admin_token_v1',
@@ -181,17 +261,16 @@ async function enterApp() {
 /* ---------------- المحتوى ---------------- */
 
 function emptyContent() {
-  return { schema: 1, updatedAt: new Date().toISOString(), sections: [], materials: [] };
+  return { sections: SECTIONS, materials: [] };
 }
 
 async function loadContent() {
   try {
     const data = await api(`/repos/${CFG.owner}/${CFG.repo}/contents/${CFG.contentPath}?ref=${CFG.branch}`);
     state.sha = data.sha;
-    const parsed = JSON.parse(b64decode(data.content));
-    parsed.sections = parsed.sections || [];
-    parsed.materials = parsed.materials || [];
-    state.content = parsed;
+    const arr = JSON.parse(b64decode(data.content));
+    const list = Array.isArray(arr) ? arr : (arr.materials || []);
+    state.content = { sections: SECTIONS, materials: list.map(fromRemote) };
     state.base = JSON.parse(JSON.stringify(parsed));
     setSync('محفوظ', 'ok');
     render();
@@ -211,34 +290,23 @@ async function loadContent() {
 }
 
 function mergeContent(base, local, remote) {
-  const mergeList = (key) => {
-    const out = [];
-    const b = new Map((base[key] || []).map(x => [x.id, x]));
-    const l = new Map((local[key] || []).map(x => [x.id, x]));
-    const r = new Map((remote[key] || []).map(x => [x.id, x]));
-    const ids = new Set([...b.keys(), ...l.keys(), ...r.keys()]);
-    for (const id of ids) {
-      const bv = b.get(id), lv = l.get(id), rv = r.get(id);
-      if (lv && rv) {
-        const lt = lv.updatedAt || '', rt = rv.updatedAt || '';
-        out.push(lt >= rt ? lv : rv);
-      } else if (lv && !rv) {
-        if (!bv) out.push(lv);            // إضافة محلية
-      } else if (!lv && rv) {
-        if (!bv) out.push(rv);            // إضافة من مكان آخر
-      }
+  const b = new Map((base.materials || []).map(x => [String(x.id), x]));
+  const l = new Map((local.materials || []).map(x => [String(x.id), x]));
+  const r = new Map((remote.materials || []).map(x => [String(x.id), x]));
+  const out = [];
+  const ids = new Set([...b.keys(), ...l.keys(), ...r.keys()]);
+  for (const id of ids) {
+    const bv = b.get(id), lv = l.get(id), rv = r.get(id);
+    if (lv && rv) {
+      const lt = lv.updatedAt || '', rt = rv.updatedAt || '';
+      out.push(lt >= rt ? lv : rv);
+    } else if (lv && !rv) {
+      if (!bv) out.push(lv);
+    } else if (!lv && rv) {
+      if (!bv) out.push(rv);
     }
-    return out;
-  };
-  const merged = {
-    schema: 1,
-    updatedAt: new Date().toISOString(),
-    sections: mergeList('sections'),
-    materials: mergeList('materials'),
-  };
-  const orderOf = new Map((local.sections || []).map(s => [s.id, s.order]));
-  merged.sections.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-  return merged;
+  }
+  return { sections: SECTIONS, materials: out };
 }
 
 async function saveContent(message) {
@@ -250,7 +318,7 @@ async function saveContent(message) {
       try {
         const payload = {
           message,
-          content: b64encode(JSON.stringify(state.content, null, 2)),
+          content: b64encode(JSON.stringify(state.content.materials.map(toRemote), null, 1)),
           branch: CFG.branch,
         };
         if (state.sha) payload.sha = state.sha;
@@ -656,6 +724,7 @@ async function onSubmit(e) {
       existing.title = title;
       existing.section = section;
       existing.kind = kindSel === 'auto' ? (fileInfo ? fileInfo.kind : (existing.kind || 'other')) : kindSel;
+      existing.mediaType = MEDIA_TYPE[existing.kind] || existing.mediaType;
       existing.notes = notes;
       existing.published = published;
       existing.updatedAt = now;
@@ -666,10 +735,11 @@ async function onSubmit(e) {
       }
     } else {
       const item = {
-        id: uid('mat'),
+        id: nextId(),
         section,
         title,
         kind: kindSel === 'auto' ? (fileInfo ? fileInfo.kind : kindFromName(url)) : kindSel,
+        mediaType: MEDIA_TYPE[kindSel === 'auto' ? (fileInfo ? fileInfo.kind : kindFromName(url)) : kindSel],
         url: fileInfo ? fileInfo.url : url,
         path: fileInfo ? (fileInfo.path || null) : null,
         fileName: fileInfo ? fileInfo.fileName : (url.split('/').pop() || ''),
@@ -703,6 +773,11 @@ async function onSubmit(e) {
 function nextOrder(section) {
   const list = state.content.materials.filter(m => m.section === section);
   return list.reduce((max, m) => Math.max(max, m.order || 0), 0) + 1;
+}
+
+function nextId() {
+  const ids = state.content.materials.map(m => Number(m.id)).filter(n => Number.isFinite(n));
+  return (ids.length ? Math.max(...ids) : 0) + 1;
 }
 
 /* ---------------- الرفع ---------------- */

@@ -1,30 +1,30 @@
 {
- "generatedAt": "2026-12-23T17:44:09Z",
+ "generatedAt": "2026-12-23T17:56:49Z",
  "source": "mushaf-app-anxsecek.manus.space (migrated to GitHub Releases)",
  "baseRelease": "https://github.com/Abduallahali12/tilawat-audio/releases",
  "counts": {
-  "sectionMaterials": 643,
+  "sectionMaterials": 722,
   "audioReleases": 70,
   "contentFolders": 22,
   "lessonGroups": 1,
   "sheikhProfiles": 1
  },
  "bytes": {
-  "sectionMaterials": 12066978403,
+  "sectionMaterials": 13503619942,
   "audioReleases": 1199478991
  },
  "bySection": {
   "adhan-madinah": {
-   "items": 222,
-   "bytes": 498434788
+   "items": 223,
+   "bytes": 500866310
   },
   "adhan-makkah": {
    "items": 208,
    "bytes": 1062183171
   },
   "full-quran": {
-   "items": 115,
-   "bytes": 1458994636
+   "items": 183,
+   "bytes": 2666896621
   },
   "lessons": {
    "items": 2,
@@ -43,8 +43,8 @@
    "bytes": 18007508
   },
   "selected-recitations": {
-   "items": 4,
-   "bytes": 576444387
+   "items": 14,
+   "bytes": 802752419
   },
   "videos": {
    "items": 18,
