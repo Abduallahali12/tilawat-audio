@@ -537,7 +537,7 @@ async function loadAssets(sectionId) {
       return;
     }
     sel.innerHTML = '<option value="">— اختر ملفًا مرفوعًا —</option>' +
-      assets.map(a => `<option value="${a.id}">${esc(a.name)} — ${bytes(a.size)}</option>`).join('');
+      assets.slice(0, 300).map(a => `<option value="${a.id}">${esc(a.name)} — ${bytes(a.size)} — ${esc(a.releaseTag)}</option>`).join('');
   } catch (e) {
     sel.innerHTML = '<option value="">تعذّر تحميل قائمة الملفات</option>';
   }
@@ -734,9 +734,36 @@ function safeName(name) {
   return (clean || 'file') + ext;
 }
 
+const RELEASE_ALIASES = {
+  'full-quran': ['full-quran', 'audio-releases', 'v1'],
+  'selected-recitations': ['selected-recitations', 'v1'],
+  'adhan-makkah': ['adhan-makkah', 'adhan-v1', 'adhan-v2'],
+  'adhan-madinah': ['adhan-madinah', 'adhan-v1', 'adhan-v2'],
+  'ruqyah': ['ruqyah'],
+  'videos': ['videos'],
+  'lessons': ['lessons'],
+  'scientific-books': ['scientific-books'],
+  'scientific-texts': ['scientific-texts'],
+};
+
+function releaseMatches(sectionId, tag) {
+  if (tag === `content-${sectionId}`) return true;
+  const aliases = RELEASE_ALIASES[sectionId] || [sectionId];
+  return aliases.some(a => tag === a || tag.startsWith(`${a}-`));
+}
+
 async function listSectionAssets(sectionId) {
   const release = await ensureRelease(sectionId);
-  const assets = await api(`/repos/${CFG.owner}/${CFG.repo}/releases/${release.id}/assets?per_page=100`);
+  const releases = await api(`/repos/${CFG.owner}/${CFG.repo}/releases?per_page=100`);
+  const relevant = releases.filter(r => releaseMatches(sectionId, r.tag_name));
+  if (!relevant.find(r => r.id === release.id)) relevant.unshift(release);
+  const assets = [];
+  for (const r of relevant) {
+    for (const a of (r.assets || [])) {
+      assets.push({ ...a, releaseTag: r.tag_name });
+    }
+  }
+  assets.sort((a, b) => b.created_at.localeCompare(a.created_at));
   return { release, assets };
 }
 
