@@ -301,8 +301,11 @@ function render() {
   const sec = state.section === 'all' ? null : state.content.sections.find(s => s.id === state.section);
   $('#section-title').textContent = sec ? sec.title : 'كل المواد';
   $('#crumb').textContent = sec ? sec.title : 'الأقسام';
-  const pub = state.content.materials.filter(m => m.published).length;
-  $('#section-meta').textContent = `${AR.format(total)} مادة · ${AR.format(pub)} منشورة`;
+  const scope = state.section === 'all'
+    ? state.content.materials
+    : state.content.materials.filter(m => m.section === state.section);
+  const pub = scope.filter(m => m.published).length;
+  $('#section-meta').textContent = `${AR.format(scope.length)} مادة · ${AR.format(pub)} منشورة`;
 }
 
 function renderSections() {
