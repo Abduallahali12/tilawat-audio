@@ -149,7 +149,7 @@
         <input id="f-file" type="file" class="file-input">
         <div class="dz-text">
           <b>اختر ملفًا من جهازك</b>
-          <span class="muted small">حتى ٥٠٠ ميجابايت. الملفات الأكبر تُرفع من عندنا.</span>
+          <span class="muted small">حتى ٢٠ ميجابايت يُرفع مباشرة. الأكبر: ارفعه من صفحة إصدارات القسم ثم اختره من القائمة تحت.</span>
         </div>
       </div>
       <div id="file-state" class="file-state hidden"></div>
@@ -160,6 +160,12 @@
       <span>أو رابط مباشر (اختياري)</span>
       <input id="f-url" type="url" dir="ltr" placeholder="https://…">
     </label>
+
+    <div class="field">
+      <span>أو ملف مرفوع في القسم</span>
+      <select id="f-asset"><option value="">— تحميل… —</option></select>
+      <a id="release-link" class="muted small" href="#" target="_blank" rel="noopener">للملفات الكبيرة: افتح صفحة إصدارات القسم على GitHub، اسحب الملف هناك، ثم ارجع واختره من القائمة.</a>
+    </div>
 
     <label class="field">
       <span>ملاحظات (اختياري)</span>

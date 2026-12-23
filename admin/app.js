@@ -6,11 +6,14 @@ const CFG = {
   repo: 'tilawat-audio',
   branch: 'main',
   contentPath: 'content.json',
-  partSize: 95 * 1024 * 1024,      // حجم الجزء عند تقسيم الملفات الكبيرة
-  maxBrowserUpload: 500 * 1024 * 1024,
+  mediaDir: 'media',
+  directLimit: 20 * 1024 * 1024,   // أقصى حجم يُرفع مباشرة من المتصفح
   hashLimit: 200 * 1024 * 1024,
-  pagesUrl: 'https://abduallahali12.github.io/tilawat-audio/',
+  pagesBase: 'https://abduallahali12.github.io/tilawat-audio/',
+  repoUrl: 'https://github.com/Abduallahali12/tilawat-audio',
 };
+
+const saveState = { saving: false };
 
 const LS = {
   token: 'tilawat_admin_token_v1',
@@ -32,6 +35,7 @@ const state = {
   filter: 'all',
   editing: null,
   file: null,
+  chosenAsset: null,
   busy: false,
 };
 
@@ -238,8 +242,8 @@ function mergeContent(base, local, remote) {
 }
 
 async function saveContent(message) {
-  if (state.busy) return;
-  state.busy = true;
+  if (saveState.saving) return false;
+  saveState.saving = true;
   setSync('جارٍ الحفظ…', 'busy');
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -273,7 +277,7 @@ async function saveContent(message) {
     toast(`تعذّر الحفظ: ${e.message}`, 'err');
     return false;
   } finally {
-    state.busy = false;
+    saveState.saving = false;
   }
 }
 
@@ -443,23 +447,29 @@ async function removeMaterial(id) {
   const m = state.content.materials.find(x => x.id === id);
   if (!m) return;
   if (!confirm(`حذف «${m.title}»؟ سيُحذف من القائمة ومن المستودع.`)) return;
-  state.busy = true;
   setSync('جارٍ الحذف…', 'busy');
   try {
-    // حذف الأصول من الـrelease (أفضل جهد)
-    const assets = m.parts && m.parts.length ? m.parts : (m.assetId ? [{ assetId: m.assetId }] : []);
-    for (const a of assets) {
-      if (!a.assetId) continue;
-      try { await api(`/repos/${CFG.owner}/${CFG.repo}/releases/assets/${a.assetId}`, { method: 'DELETE' }); }
+    if (m.path) {
+      try { await deleteRepoFile(m.path); } catch (e) { console.warn('file delete', e.message); }
+    }
+    if (m.assetId) {
+      try { await api(`/repos/${CFG.owner}/${CFG.repo}/releases/assets/${m.assetId}`, { method: 'DELETE' }); }
       catch (e) { if (e.status !== 404) console.warn('asset delete', e.message); }
     }
     state.content.materials = state.content.materials.filter(x => x.id !== id);
-    state.busy = false;
     const ok = await saveContent(`حذف: ${m.title}`);
     if (ok) { render(); toast('تم الحذف', 'ok'); }
   } finally {
-    state.busy = false;
+    setSync('جاهز');
   }
+}
+
+async function deleteRepoFile(path) {
+  const cur = await api(`/repos/${CFG.owner}/${CFG.repo}/contents/${encodeURI(path)}?ref=${CFG.branch}`);
+  await api(`/repos/${CFG.owner}/${CFG.repo}/contents/${encodeURI(path)}`, {
+    method: 'DELETE',
+    body: { message: `حذف ملف: ${path.split('/').pop()}`, sha: cur.sha, branch: CFG.branch },
+  });
 }
 
 /* ---------------- نافذة الإضافة/التعديل ---------------- */
@@ -468,6 +478,7 @@ function openDialog(id = null) {
   const dlg = $('#dialog');
   state.editing = id;
   state.file = null;
+  state.chosenAsset = null;
   $('#dialog-error').classList.add('hidden');
   $('#progress-wrap').classList.add('hidden');
   $('#file-state').classList.add('hidden');
@@ -497,6 +508,7 @@ function openDialog(id = null) {
     $('#f-published').checked = true;
   }
   dlg.classList.remove('hidden');
+  loadAssets($('#f-section').value);
   setTimeout(() => $('#f-title').focus(), 30);
 }
 
@@ -507,6 +519,27 @@ function closeDialog() {
   state.file = null;
 }
 
+async function loadAssets(sectionId) {
+  const sel = $('#f-asset');
+  const link = $('#release-link');
+  if (!sel || !sectionId) return;
+  link.href = `${CFG.repoUrl}/releases/tag/content-${sectionId}`;
+  sel.innerHTML = '<option value="">— ملفات مرفوعة في القسم —</option>';
+  sel._assets = [];
+  try {
+    const { assets } = await listSectionAssets(sectionId);
+    sel._assets = assets;
+    if (!assets.length) {
+      sel.innerHTML = '<option value="">لا توجد ملفات مرفوعة في هذا القسم بعد</option>';
+      return;
+    }
+    sel.innerHTML = '<option value="">— اختر ملفًا مرفوعًا —</option>' +
+      assets.map(a => `<option value="${a.id}">${esc(a.name)} — ${bytes(a.size)}</option>`).join('');
+  } catch (e) {
+    sel.innerHTML = '<option value="">تعذّر تحميل قائمة الملفات</option>';
+  }
+}
+
 function bindDialog() {
   $('#add-btn').addEventListener('click', () => openDialog());
   $('#empty').addEventListener('click', e => { if (e.target.dataset.action === 'add') openDialog(); });
@@ -514,6 +547,20 @@ function bindDialog() {
   $('#dialog').addEventListener('click', e => { if (e.target.id === 'dialog') closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dialog').classList.contains('hidden')) closeDialog(); });
 
+  $('#f-asset').addEventListener('change', e => {
+    const id = e.target.value;
+    const list = $('#f-asset')._assets || [];
+    state.chosenAsset = list.find(a => String(a.id) === id) || null;
+    if (state.chosenAsset) {
+      state.file = null;
+      $('#f-file').value = '';
+      const fs = $('#file-state');
+      fs.textContent = `من الإصدارات: ${state.chosenAsset.name} (${bytes(state.chosenAsset.size)})`;
+      fs.classList.remove('hidden');
+      if (!$('#f-title').value.trim()) $('#f-title').value = state.chosenAsset.name.replace(/\.[^.]+$/, '');
+    }
+  });
+  $('#f-section').addEventListener('change', e => loadAssets(e.target.value));
   $('#f-file').addEventListener('change', e => {
     const f = e.target.files[0];
     state.file = f || null;
@@ -568,7 +615,7 @@ async function onSubmit(e) {
   $('#dialog-error').classList.add('hidden');
   if (!title) return showDialogError('العنوان مطلوب.');
   if (!section) return showDialogError('اختر القسم.');
-  if (!state.file && !url && !state.editing) return showDialogError('اختر ملفًا أو ألصق رابطًا.');
+  if (!state.file && !state.chosenAsset && !url && !state.editing) return showDialogError('اختر ملفًا أو رابطًا أو ملفًا مرفوعًا.');
 
   btn.disabled = true;
   const oldLabel = btn.textContent;
@@ -580,13 +627,25 @@ async function onSubmit(e) {
 
     if (state.file) {
       const f = state.file;
-      if (f.size > CFG.maxBrowserUpload) throw new Error('الملف أكبر من ٥٠٠ ميجابايت — يُرفع من عندنا.');
+      if (f.size > CFG.directLimit) {
+        throw new Error('الملف أكبر من ٢٠ ميجابايت. ارفعه من صفحة إصدارات القسم (الرابط في النافذة) ثم اختره من قائمة «ملفات مرفوعة في القسم».');
+      }
       btn.textContent = 'جارٍ الرفع…';
       $('#progress-wrap').classList.remove('hidden');
-      fileInfo = await uploadFile(f, section, (p, label) => {
+      fileInfo = await uploadDirect(f, section, (p, label) => {
         $('#progress-bar').style.width = `${Math.round(p * 100)}%`;
         $('#progress-text').textContent = label;
       });
+    } else if (state.chosenAsset) {
+      const a = state.chosenAsset;
+      fileInfo = {
+        url: a.browser_download_url,
+        fileName: a.name,
+        size: a.size,
+        assetId: a.id,
+        sha256: null,
+        kind: kindFromName(a.name),
+      };
     }
 
     const now = new Date().toISOString();
@@ -655,7 +714,7 @@ async function ensureRelease(sectionId) {
       body: {
         tag_name: tag,
         name: `محتوى قسم ${sectionTitle(sectionId)}`,
-        body: 'ملفات تُرفع من لوحة الإدارة.',
+        body: 'ملفات القسم — تُرفع من صفحة الإصدارات أو من لوحة الإدارة.',
         draft: false,
         prerelease: false,
       },
@@ -671,38 +730,45 @@ function safeName(name) {
   return (clean || 'file') + ext;
 }
 
-function uploadBlob(uploadUrl, blob, onProgress) {
+async function listSectionAssets(sectionId) {
+  const release = await ensureRelease(sectionId);
+  const assets = await api(`/repos/${CFG.owner}/${CFG.repo}/releases/${release.id}/assets?per_page=100`);
+  return { release, assets };
+}
+
+function fileToBase64(file, onProgress) {
   return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    reader.onload = () => {
+      const s = String(reader.result);
+      resolve(s.slice(s.indexOf(',') + 1));
+    };
+    reader.onerror = () => reject(new Error('تعذّر قراءة الملف.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function putFileXHR(path, b64, onProgress) {
+  return new Promise((resolve, reject) => {
+    const url = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/` +
+      path.split('/').map(encodeURIComponent).join('/');
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', uploadUrl);
+    xhr.open('PUT', url);
     xhr.setRequestHeader('Authorization', `Bearer ${state.token}`);
     xhr.setRequestHeader('Accept', 'application/vnd.github+json');
-    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
     xhr.onload = () => {
       let data = null;
-      try { data = JSON.parse(xhr.responseText); } catch { data = { message: xhr.responseText }; }
+      try { data = JSON.parse(xhr.responseText); } catch { data = {}; }
       if (xhr.status >= 200 && xhr.status < 300) resolve(data);
       else reject(new ApiError(data.message || `HTTP ${xhr.status}`, xhr.status, data));
     };
     xhr.onerror = () => reject(new Error('انقطع الاتصال أثناء الرفع.'));
     xhr.ontimeout = () => reject(new Error('انتهت مهلة الرفع.'));
-    xhr.send(blob);
+    xhr.send(JSON.stringify({ message: `رفع ملف: ${path.split('/').pop()}`, content: b64, branch: CFG.branch }));
   });
-}
-
-async function putAsset(release, name, blob, onProgress) {
-  const url = `https://uploads.github.com/repos/${CFG.owner}/${CFG.repo}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`;
-  try {
-    return await uploadBlob(url, blob, onProgress);
-  } catch (e) {
-    if (e.status === 422 || e.status === 409) {
-      // اسم موجود: أضف لاحقة
-      const alt = name.replace(/(\.[^.]+)?$/, m => `-${Date.now().toString(36).slice(-4)}${m || ''}`);
-      return await uploadBlob(url.replace(encodeURIComponent(name), encodeURIComponent(alt)), blob, onProgress);
-    }
-    throw e;
-  }
 }
 
 async function sha256(file) {
@@ -714,79 +780,20 @@ async function sha256(file) {
   } catch { return null; }
 }
 
-function pendingKey(file) {
-  return `${file.name}:${file.size}:${file.lastModified}`;
-}
-
-function readPending(key) {
-  try {
-    const all = JSON.parse(localStorage.getItem(LS.pending) || '{}');
-    return all[key] || null;
-  } catch { return null; }
-}
-
-function writePending(key, val) {
-  let all = {};
-  try { all = JSON.parse(localStorage.getItem(LS.pending) || '{}'); } catch {}
-  if (val === null) delete all[key];
-  else all[key] = val;
-  localStorage.setItem(LS.pending, JSON.stringify(all));
-}
-
-async function uploadFile(file, sectionId, onProgress) {
-  const release = await ensureRelease(sectionId);
-  const kind = kindFromName(file.name);
-  const digest = await sha256(file);
-
-  if (file.size <= CFG.partSize) {
-    const name = safeName(file.name);
-    onProgress(0, 'جارٍ الرفع…');
-    const asset = await putAsset(release, name, file, p => onProgress(p, `جارٍ الرفع… ${Math.round(p * 100)}%`));
-    return {
-      url: asset.browser_download_url,
-      fileName: asset.name,
-      size: asset.size,
-      sha256: digest,
-      parts: null,
-      assetId: asset.id,
-      kind,
-    };
-  }
-
-  // ملف كبير: أجزاء قابلة للاستكمال
-  const key = pendingKey(file);
-  const pending = readPending(key) || { parts: {} };
-  const total = Math.ceil(file.size / CFG.partSize);
-  const parts = [];
-  for (let i = 0; i < total; i++) {
-    const start = i * CFG.partSize;
-    const end = Math.min(file.size, start + CFG.partSize);
-    const blob = file.slice(start, end);
-    const partName = `${safeName(file.name)}.part${String(i + 1).padStart(2, '0')}`;
-    const done = pending.parts[i];
-    if (done && done.size === blob.size) {
-      parts.push(done);
-      onProgress((i + 1) / total, `الجزء ${i + 1}/${total} مرفوع سابقًا`);
-      continue;
-    }
-    const basePct = i / total;
-    const asset = await putAsset(release, partName, blob, p => {
-      onProgress(basePct + p / total, `رفع الجزء ${i + 1}/${total} — ${Math.round(p * 100)}%`);
-    });
-    const rec = { name: asset.name, size: asset.size, url: asset.browser_download_url, assetId: asset.id };
-    pending.parts[i] = rec;
-    writePending(key, pending);
-    parts.push(rec);
-  }
-  writePending(key, null);
+async function uploadDirect(file, sectionId, onProgress) {
+  onProgress(0.05, 'تجهيز الملف…');
+  const b64 = await fileToBase64(file, p => onProgress(0.05 + p * 0.25, 'قراءة الملف…'));
+  const name = `${Date.now().toString(36)}-${safeName(file.name)}`;
+  const path = `${CFG.mediaDir}/${sectionId}/${name}`;
+  await putFileXHR(path, b64, p => onProgress(0.3 + p * 0.68, `جارٍ الرفع… ${Math.round(p * 100)}%`));
+  onProgress(1, 'تم الرفع');
   return {
-    url: parts[0].url,
-    fileName: safeName(file.name),
+    url: `${CFG.pagesBase}${path.split('/').map(encodeURIComponent).join('/')}`,
+    fileName: name,
+    path,
     size: file.size,
-    sha256: digest,
-    parts,
-    assetId: null,
-    kind,
+    sha256: await sha256(file),
+    kind: kindFromName(file.name),
   };
 }
 
