@@ -78,23 +78,6 @@
       "order": 1,
       "createdAt": "2026-12-23T17:23:40.742Z",
       "updatedAt": "2026-12-23T17:23:40.742Z"
-    },
-    {
-      "id": "mat-my0ej9wl-vefbr",
-      "section": "lessons",
-      "title": "درس تجريبي",
-      "kind": "other",
-      "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/fonts-20261217/Tajawal-Regular.ttf",
-      "fileName": "Tajawal-Regular.ttf",
-      "size": null,
-      "sha256": null,
-      "parts": null,
-      "assetId": null,
-      "published": false,
-      "notes": "",
-      "order": 1,
-      "createdAt": "2026-12-23T17:23:43.461Z",
-      "updatedAt": "2026-12-23T17:23:48.775Z"
     }
   ]
 }
