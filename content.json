@@ -2689,7 +2689,7 @@
    "section": "videos",
    "title": "8 ساعات متواصلة بصوت الشيخ أحمد بن طالب حميد بجودة [720p]",
    "kind": "video",
-   "url": "https://mushaf-app-anxsecek.manus.space/manus-storage/mushaf-materials/videos/8_____________________________________________________________________________________________720p__f340861f.mp4",
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/videos-20261223/600001.mp4",
    "path": null,
    "fileName": "8 ساعات متواصلة _ إصدار لأكثر التلاوات مشاهدة بصوت الشيخ أحمد بن طالب حميد من المسجد النبوي [720p].mp4",
    "size": 1697947549,
@@ -2701,9 +2701,8 @@
    "updatedAt": "2026-12-23T17:30:30Z",
    "source": "section_materials/videos",
    "manusId": "600001",
-   "assetId": null,
-   "release": null,
-   "pendingMigration": true
+   "assetId": 929483494,
+   "release": "videos-20261223"
   },
   {
    "id": "manus-section_materials-660001",
@@ -2770,7 +2769,7 @@
    "section": "videos",
    "title": "سورة آل عمران كاملة للشيخ أحمد بن طالب حميد [1080p]",
    "kind": "video",
-   "url": "https://mushaf-app-anxsecek.manus.space/manus-storage/mushaf-materials/videos/_____________________________________________________________-___________________1080p__73aa701b.mp4",
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/videos-20261223/780001.mp4",
    "path": null,
    "fileName": "سورة آل عمران كاملة بأداء عالي وجميل للشيخ أحمد بن طالب حميد - من المسجد النبوي [1080p].mp4",
    "size": 1450830224,
@@ -2782,9 +2781,8 @@
    "updatedAt": "2026-12-23T17:30:30Z",
    "source": "section_materials/videos",
    "manusId": "780001",
-   "assetId": null,
-   "release": null,
-   "pendingMigration": true
+   "assetId": 929490611,
+   "release": "videos-20261223"
   },
   {
    "id": "manus-section_materials-1170001",
