@@ -27,19 +27,21 @@
       <h2>الدخول بحساب GitHub</h2>
       <ol>
         <li>
-          اضغط الزر التالي لفتح صفحة إنشاء الرمز في حسابك
-          <span class="muted">(Abduallahali12)</span>.
-          <a class="btn outline small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">فتح صفحة إنشاء الرمز</a>
+          اضغط الزر التالي. ستفتح صفحة إنشاء الرمز في حسابك <span class="muted">(Abduallahali12)</span> والصلاحية <code>public_repo</code> محددة مسبقًا.
+          <a class="btn outline small" href="https://github.com/settings/tokens/new?scopes=public_repo&description=%D9%84%D9%88%D8%AD%D8%A9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA" target="_blank" rel="noopener">فتح صفحة إنشاء الرمز</a>
         </li>
-        <li>
-          في الصفحة: الاسم <code>لوحة الإدارة</code> — مدة الصلاحية سنة —
-          <b>Repository access</b> اختر <code>Only select repositories</code> ثم
-          <code>Abduallahali12/tilawat-audio</code> —
-          <b>Permissions</b> افتح <code>Repository permissions</code> وضع
-          <code>Contents</code> على <code>Read and write</code>.
-        </li>
-        <li>اضغط <code>Generate token</code> وانسخ الرمز، ثم الصقه هنا مرة واحدة.</li>
+        <li>انزل لأسفل الصفحة واضغط <code>Generate token</code>.</li>
+        <li>انسخ الرمز الذي يظهر (يبدأ بـ <code>ghp_</code>) والصقه هنا مرة واحدة.</li>
       </ol>
+      <details class="adv">
+        <summary>طريقة بديلة أكثر تحديدًا (رمز لمستودع واحد فقط)</summary>
+        <p>
+          من <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة الرموز المحددة</a>:
+          الاسم <code>لوحة الإدارة</code>، المدة سنة، <b>Repository access</b> = <code>Only select repositories</code> ثم
+          <code>Abduallahali12/tilawat-audio</code>، ومن <b>Permissions</b> ← <code>Contents</code> اختر <code>Read and write</code>،
+          ثم <code>Generate token</code>.
+        </p>
+      </details>
       <label class="field">
         <span>رمز الوصول (يبدأ بـ github_pat_)</span>
         <input id="token-input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_...">

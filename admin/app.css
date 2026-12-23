@@ -224,3 +224,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
   .item-actions{grid-column:1 / -1;justify-content:flex-end}
   .toolbar-tools input[type=search]{width:100%}
 }
+
+.adv{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.adv summary{cursor:pointer;font-size:13px;color:var(--gold-soft)}
+.adv p{font-size:13px;color:#D9E2EE;margin:8px 0 0;line-height:2}
