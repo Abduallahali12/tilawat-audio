@@ -13142,7 +13142,7 @@
   "lessonTime": null,
   "sortOrder": 2,
   "updatedAt": "2026-12-23T18:02:44.458Z",
-  "published": true,
+  "published": false,
   "notes": "",
   "assetId": 929316964,
   "release": "selected-recitations-20261223"
