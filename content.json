@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-23T17:17:38Z",
+  "sections": [
+    {
+      "id": "full-quran",
+      "title": "المصحف الكامل",
+      "order": 1
+    },
+    {
+      "id": "selected-recitations",
+      "title": "التلاوات المختارة",
+      "order": 2
+    },
+    {
+      "id": "lessons",
+      "title": "الدروس والبرامج",
+      "order": 3
+    },
+    {
+      "id": "khutbas",
+      "title": "الخطب",
+      "order": 4
+    },
+    {
+      "id": "videos",
+      "title": "المرئيات",
+      "order": 5
+    },
+    {
+      "id": "adhan-makkah",
+      "title": "مؤذنو مكة",
+      "order": 6
+    },
+    {
+      "id": "adhan-madinah",
+      "title": "مؤذنو المدينة",
+      "order": 7
+    },
+    {
+      "id": "scientific-books",
+      "title": "الكتب العلمية",
+      "order": 8
+    },
+    {
+      "id": "scientific-texts",
+      "title": "المتون العلمية",
+      "order": 9
+    },
+    {
+      "id": "ruqyah",
+      "title": "الرقية الشرعية",
+      "order": 10
+    },
+    {
+      "id": "adhkar",
+      "title": "الأذكار",
+      "order": 11
+    },
+    {
+      "id": "tafsir",
+      "title": "التفسير",
+      "order": 12
+    }
+  ],
+  "materials": []
+}

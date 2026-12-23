@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة إدارة التلاوات</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ شاشة الدخول ============ -->
+<section id="login-screen" class="screen login hidden">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="56" height="56"><g fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M32 6 40 24 58 32 40 40 32 58 24 40 6 32 24 24Z"/>
+          <circle cx="32" cy="32" r="9"/>
+        </g></svg>
+      </div>
+      <h1>لوحة إدارة التلاوات</h1>
+      <p class="sub">تطبيق الشيخ د. أحمد بن طالب حميد</p>
+    </div>
+
+    <div class="steps">
+      <h2>الدخول بحساب GitHub</h2>
+      <ol>
+        <li>
+          اضغط الزر التالي لفتح صفحة إنشاء الرمز في حسابك
+          <span class="muted">(Abduallahali12)</span>.
+          <a class="btn outline small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">فتح صفحة إنشاء الرمز</a>
+        </li>
+        <li>
+          في الصفحة: الاسم <code>لوحة الإدارة</code> — مدة الصلاحية سنة —
+          <b>Repository access</b> اختر <code>Only select repositories</code> ثم
+          <code>Abduallahali12/tilawat-audio</code> —
+          <b>Permissions</b> افتح <code>Repository permissions</code> وضع
+          <code>Contents</code> على <code>Read and write</code>.
+        </li>
+        <li>اضغط <code>Generate token</code> وانسخ الرمز، ثم الصقه هنا مرة واحدة.</li>
+      </ol>
+      <label class="field">
+        <span>رمز الوصول (يبدأ بـ github_pat_)</span>
+        <input id="token-input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+      </label>
+      <button id="login-btn" class="btn primary wide">دخول</button>
+      <p id="login-error" class="error hidden"></p>
+      <p class="muted small">الرمز يُحفظ في هذا المتصفح فقط، ولا يُرسل لأي مكان غير GitHub. يمكنك حذفه في أي وقت من زر «خروج».</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ اللوحة ============ -->
+<div id="app-screen" class="screen app hidden">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="26" height="26"><g fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M32 6 40 24 58 32 40 40 32 58 24 40 6 32 24 24Z"/><circle cx="32" cy="32" r="9"/>
+        </g></svg>
+      </span>
+      <div>
+        <strong>لوحة إدارة التلاوات</strong>
+        <span class="crumb" id="crumb">الأقسام</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="sync-state" class="sync" title="حالة الحفظ">جاهز</span>
+      <a id="repo-link" class="btn ghost small" href="https://github.com/Abduallahali12/tilawat-audio" target="_blank" rel="noopener">المستودع</a>
+      <button id="reload-btn" class="btn ghost small">تحديث</button>
+      <span id="user-chip" class="user-chip"></span>
+      <button id="logout-btn" class="btn ghost small danger">خروج</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>الأقسام</h2>
+        <span id="total-count" class="pill"></span>
+      </div>
+      <nav id="sections-nav" class="sections"></nav>
+      <div class="sidebar-foot">
+        <a id="pages-link" href="#" target="_blank" rel="noopener">فتح الصفحة المنشورة</a>
+        <a href="https://github.com/Abduallahali12/tilawat-audio/commits/main/content.json" target="_blank" rel="noopener">سجل التغييرات</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="toolbar-title">
+          <h2 id="section-title">كل المواد</h2>
+          <span id="section-meta" class="muted small"></span>
+        </div>
+        <div class="toolbar-tools">
+          <input id="search" type="search" placeholder="بحث بالعنوان…" autocomplete="off">
+          <select id="filter">
+            <option value="all">الكل</option>
+            <option value="published">منشور</option>
+            <option value="draft">غير منشور</option>
+          </select>
+          <button id="add-btn" class="btn primary">+ إضافة مادة</button>
+        </div>
+      </div>
+
+      <div id="empty" class="empty hidden">
+        <p>لا توجد مواد في هذا القسم بعد.</p>
+        <button class="btn primary" data-action="add">إضافة أول مادة</button>
+      </div>
+
+      <ul id="list" class="list"></ul>
+      <p id="hint" class="hint muted small">اسحب الصف من المقبض ⠿ لتغيير الترتيب — الترتيب يُحفظ تلقائيًا.</p>
+    </main>
+  </div>
+</div>
+
+<!-- ============ نافذة المادة ============ -->
+<div id="dialog" class="dialog hidden" role="dialog" aria-modal="true">
+  <form id="material-form" class="dialog-card">
+    <h2 id="dialog-title">إضافة مادة</h2>
+
+    <label class="field">
+      <span>العنوان</span>
+      <input id="f-title" type="text" required maxlength="200" placeholder="مثال: سورة البقرة">
+    </label>
+
+    <div class="row">
+      <label class="field">
+        <span>القسم</span>
+        <select id="f-section" required></select>
+      </label>
+      <label class="field">
+        <span>النوع</span>
+        <select id="f-kind">
+          <option value="auto">تلقائي من الملف</option>
+          <option value="audio">صوت</option>
+          <option value="video">فيديو</option>
+          <option value="pdf">ملف PDF</option>
+          <option value="image">صورة</option>
+          <option value="other">أخرى</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="field">
+      <span>الملف</span>
+      <div id="dropzone" class="dropzone">
+        <input id="f-file" type="file" class="file-input">
+        <div class="dz-text">
+          <b>اختر ملفًا من جهازك</b>
+          <span class="muted small">حتى ٥٠٠ ميجابايت. الملفات الأكبر تُرفع من عندنا.</span>
+        </div>
+      </div>
+      <div id="file-state" class="file-state hidden"></div>
+      <div class="progress hidden" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div><span id="progress-text"></span></div>
+    </div>
+
+    <label class="field">
+      <span>أو رابط مباشر (اختياري)</span>
+      <input id="f-url" type="url" dir="ltr" placeholder="https://…">
+    </label>
+
+    <label class="field">
+      <span>ملاحظات (اختياري)</span>
+      <input id="f-notes" type="text" maxlength="300">
+    </label>
+
+    <label class="check">
+      <input id="f-published" type="checkbox" checked>
+      <span>منشور في التطبيق</span>
+    </label>
+
+    <p id="dialog-error" class="error hidden"></p>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="cancel-btn">إلغاء</button>
+      <button type="submit" class="btn primary" id="save-btn">حفظ</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
