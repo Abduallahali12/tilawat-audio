@@ -63,21 +63,5 @@
       "order": 12
     }
   ],
-  "materials": [
-    {
-      "id": "mat-my0ej7t3-ni38i",
-      "section": "full-quran",
-      "title": "سورة الفاتحة (تجربة)",
-      "kind": "audio",
-      "url": "https://abduallahali12.github.io/tilawat-audio/media/full-quran/my0ej6si-test-recitation.mp3",
-      "fileName": "my0ej6si-test-recitation.mp3",
-      "size": 48945,
-      "sha256": "fb173d13dc55a70b44ba1dbff338effe245a51374447f0a5907f03cededc8830",
-      "published": true,
-      "notes": "",
-      "order": 1,
-      "createdAt": "2026-12-23T17:23:40.742Z",
-      "updatedAt": "2026-12-23T17:23:40.742Z"
-    }
-  ]
+  "materials": []
 }
