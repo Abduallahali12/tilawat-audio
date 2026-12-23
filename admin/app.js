@@ -668,6 +668,7 @@ async function onSubmit(e) {
         title,
         kind: kindSel === 'auto' ? (fileInfo ? fileInfo.kind : kindFromName(url)) : kindSel,
         url: fileInfo ? fileInfo.url : url,
+        path: fileInfo ? (fileInfo.path || null) : null,
         fileName: fileInfo ? fileInfo.fileName : (url.split('/').pop() || ''),
         size: fileInfo ? fileInfo.size : null,
         sha256: fileInfo ? fileInfo.sha256 : null,
