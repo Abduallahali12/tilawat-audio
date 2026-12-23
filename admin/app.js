@@ -482,8 +482,8 @@ function bindRows() {
 
 async function reorder(fromId, toId) {
   const list = visibleMaterials();
-  const from = list.findIndex(m => m.id === fromId);
-  const to = list.findIndex(m => m.id === toId);
+  const from = list.findIndex(m => String(m.id) === String(fromId));
+  const to = list.findIndex(m => String(m.id) === String(toId));
   if (from < 0 || to < 0) return;
   const moved = list.splice(from, 1)[0];
   list.splice(to, 0, moved);
@@ -493,10 +493,10 @@ async function reorder(fromId, toId) {
   const ordered = state.content.materials.filter(m => m.section === sectionId)
     .sort((a, b) => list.findIndex(x => x.id === a.id) - list.findIndex(x => x.id === b.id));
   // استخدم ترتيب القائمة المرئية أولًا ثم بقية القسم
-  const visibleIds = list.filter(m => m.section === sectionId).map(m => m.id);
-  const restIds = ordered.map(m => m.id).filter(id => !visibleIds.includes(id));
+  const visibleIds = list.filter(m => m.section === sectionId).map(m => String(m.id));
+  const restIds = ordered.map(m => String(m.id)).filter(id => !visibleIds.includes(id));
   [...visibleIds, ...restIds].forEach((id, i) => {
-    const m = state.content.materials.find(x => x.id === id);
+    const m = state.content.materials.find(x => String(x.id) === String(id));
     if (m) { m.order = i + 1; m.updatedAt = new Date().toISOString(); }
   });
   render();
@@ -505,7 +505,7 @@ async function reorder(fromId, toId) {
 }
 
 async function togglePublish(id) {
-  const m = state.content.materials.find(x => x.id === id);
+  const m = state.content.materials.find(x => String(x.id) === String(id));
   if (!m) return;
   m.published = !m.published;
   m.updatedAt = new Date().toISOString();
@@ -515,7 +515,7 @@ async function togglePublish(id) {
 }
 
 async function removeMaterial(id) {
-  const m = state.content.materials.find(x => x.id === id);
+  const m = state.content.materials.find(x => String(x.id) === String(id));
   if (!m) return;
   if (!confirm(`حذف «${m.title}»؟ سيُحذف من القائمة ومن المستودع.`)) return;
   setSync('جارٍ الحذف…', 'busy');
@@ -559,7 +559,7 @@ function openDialog(id = null) {
   renderSections();
 
   if (id) {
-    const m = state.content.materials.find(x => x.id === id);
+    const m = state.content.materials.find(x => String(x.id) === String(id));
     $('#f-title').value = m.title || '';
     $('#f-section').value = m.section;
     $('#f-kind').value = m.kind || 'auto';
