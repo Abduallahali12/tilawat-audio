@@ -271,7 +271,7 @@ async function loadContent() {
     const arr = JSON.parse(b64decode(data.content));
     const list = Array.isArray(arr) ? arr : (arr.materials || []);
     state.content = { sections: SECTIONS, materials: list.map(fromRemote) };
-    state.base = JSON.parse(JSON.stringify(parsed));
+    state.base = JSON.parse(JSON.stringify(state.content));
     setSync('محفوظ', 'ok');
     render();
   } catch (e) {
