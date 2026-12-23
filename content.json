@@ -63,22 +63,5 @@
       "order": 12
     }
   ],
-  "materials": [
-    {
-      "id": "mat-my0elcql-69f3a",
-      "section": "lessons",
-      "title": "اختبار الحذف",
-      "kind": "audio",
-      "url": "https://abduallahali12.github.io/tilawat-audio/media/lessons/my0elbul-test-recitation.mp3",
-      "path": "media/lessons/my0elbul-test-recitation.mp3",
-      "fileName": "my0elbul-test-recitation.mp3",
-      "size": 48945,
-      "sha256": "fb173d13dc55a70b44ba1dbff338effe245a51374447f0a5907f03cededc8830",
-      "published": true,
-      "notes": "",
-      "order": 1,
-      "createdAt": "2026-12-23T17:25:20.445Z",
-      "updatedAt": "2026-12-23T17:25:20.445Z"
-    }
-  ]
+  "materials": []
 }
