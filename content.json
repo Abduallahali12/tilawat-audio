@@ -2710,7 +2710,7 @@
    "section": "videos",
    "title": "سورة البقرة كاملة الشيخ أحمد بن طالب حميد من المسجد النبوي جودة [1080p]",
    "kind": "video",
-   "url": "https://mushaf-app-anxsecek.manus.space/manus-storage/mushaf-materials/videos/___________________________________________________________-___________________1080p__f187ee9e.mp4",
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/videos-20261223/660001.mp4",
    "path": null,
    "fileName": "سورة البقرة كاملة بأداء عالي وجميل للشيخ أحمد بن طالب حميد - من المسجد النبوي [1080p].mp4",
    "size": 1604478942,
@@ -2722,9 +2722,8 @@
    "updatedAt": "2026-12-23T17:30:30Z",
    "source": "section_materials/videos",
    "manusId": "660001",
-   "assetId": null,
-   "release": null,
-   "pendingMigration": true
+   "assetId": 929455389,
+   "release": "videos-20261223"
   },
   {
    "id": "manus-section_materials-1140001",
@@ -2912,7 +2911,7 @@
    "section": "videos",
    "title": "سورة البقرة كاملة الشيخ أحمد بن طالب حميد [720p]",
    "kind": "video",
-   "url": "https://mushaf-app-anxsecek.manus.space/manus-storage/mushaf-materials/videos/1796233661884-4187347a7117a75f-baqarah-720p-h264_0de1ed66.mp4",
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/videos-20261223/2310001.mp4",
    "path": null,
    "fileName": "baqarah-720p-h264.mp4",
    "size": 1110501436,
@@ -2924,9 +2923,8 @@
    "updatedAt": "2026-12-23T17:30:30Z",
    "source": "section_materials/videos",
    "manusId": "2310001",
-   "assetId": null,
-   "release": null,
-   "pendingMigration": true
+   "assetId": 929433482,
+   "release": "videos-20261223"
   },
   {
    "id": "manus-section_materials-2340001",
@@ -13933,7 +13931,7 @@
    "section": "full-quran",
    "title": "تلاوة — سورة 49",
    "kind": "audio",
-   "url": "https://mushaf-app-anxsecek.manus.space/manus-storage/mushaf-audio/surah-49/0049__________e7761750.m4a",
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/content-full-quran/manus-570004.m4a",
    "path": null,
    "fileName": "0049 الحجرات .m4a",
    "size": 7695676,
@@ -13945,9 +13943,8 @@
    "updatedAt": "2026-12-23T17:30:30Z",
    "source": "audio_releases/audio-releases",
    "manusId": "570004",
-   "assetId": null,
-   "release": null,
-   "pendingMigration": true
+   "assetId": 929447849,
+   "release": "content-full-quran"
   },
   {
    "id": "manus-audio_releases-570005",
