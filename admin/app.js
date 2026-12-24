@@ -539,6 +539,9 @@ function sectionsWithCounts() {
 }
 
 function render() {
+  const addBtn = $('#add-btn');
+  if (addBtn) addBtn.disabled = !state.content;
+  if (!state.content) return;
   renderSections();
   renderList();
   const total = state.content.materials.length;
@@ -554,6 +557,7 @@ function render() {
 }
 
 function renderSections() {
+  if (!state.content) return;
   const nav = $('#sections-nav');
   const secs = sectionsWithCounts();
   const rows = [{ id: 'all', title: 'كل المواد', count: state.content.materials.length }, ...secs];
@@ -651,7 +655,7 @@ function bindRows() {
       ev.preventDefault();
       const act = b.dataset.act;
       if (act === 'toggle') togglePublish(id);
-      if (act === 'edit') openDialog(id);
+      if (act === 'edit') void openDialog(id);
       if (act === 'del') removeMaterial(id);
     }));
   });
@@ -722,7 +726,14 @@ async function deleteRepoFile(path) {
 
 /* ---------------- نافذة الإضافة/التعديل ---------------- */
 
-function openDialog(id = null) {
+async function openDialog(id = null) {
+  // المحتوى ممكن يكون لسه بيتحمّل (أو فشل تحميله): من غير الحاجز ده renderSections()
+  // بيرمي TypeError والنافذة ما بتفتحش خالص — الزر بيبان ميت.
+  if (!state.content) {
+    toast('جارٍ تحميل المحتوى… لحظة', 'busy');
+    try { await loadContent(); } catch { /* الرسالة ظهرت من loadContent */ }
+    if (!state.content) { toast('تعذّر تحميل المحتوى. أعد فتح اللوحة.', 'err'); return; }
+  }
   const dlg = $('#dialog');
   state.editing = id;
   state.file = null;
@@ -789,8 +800,8 @@ async function loadAssets(sectionId) {
 }
 
 function bindDialog() {
-  $('#add-btn').addEventListener('click', () => openDialog());
-  $('#empty').addEventListener('click', e => { if (e.target.dataset.action === 'add') openDialog(); });
+  $('#add-btn').addEventListener('click', () => void openDialog());
+  $('#empty').addEventListener('click', e => { if (e.target.dataset.action === 'add') void openDialog(); });
   $('#cancel-btn').addEventListener('click', closeDialog);
   $('#dialog').addEventListener('click', e => { if (e.target.id === 'dialog') closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dialog').classList.contains('hidden')) closeDialog(); });
@@ -808,6 +819,14 @@ function bindDialog() {
       if (!$('#f-title').value.trim()) $('#f-title').value = state.chosenAsset.name.replace(/\.[^.]+$/, '');
     }
   });
+  // اختيار الملف: الحقل نفسه مخفي (display:none) والضغط على المربّع أو الزر بيفتح المنتقي
+  // صراحة — أضمن على أندرويد كروم من input شفاف فوق المربّع.
+  const pickFile = () => { const inp = $('#f-file'); if (inp) inp.click(); };
+  const dropZone = $('#dropzone');
+  if (dropZone) {
+    dropZone.addEventListener('click', () => pickFile());
+    dropZone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFile(); } });
+  }
   $('#f-section').addEventListener('change', e => loadAssets(e.target.value));
   $('#f-file').addEventListener('change', e => {
     const f = e.target.files[0];

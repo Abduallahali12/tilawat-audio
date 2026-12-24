@@ -190,13 +190,14 @@
 
     <div class="field">
       <span>الملف</span>
-      <div id="dropzone" class="dropzone">
-        <input id="f-file" type="file" class="file-input">
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="اختر ملفًا من جهازك">
         <div class="dz-text">
           <b>اختر ملفًا من جهازك</b>
           <span class="muted small">حتى ٢٠ ميجابايت يُرفع مباشرة. الأكبر: ارفعه من صفحة إصدارات القسم ثم اختره من القائمة تحت.</span>
         </div>
+        <button type="button" id="pick-file-btn" class="btn primary dz-btn">اختر ملفًا من الجهاز</button>
       </div>
+      <input id="f-file" type="file" class="file-input-hidden">
       <div id="file-state" class="file-state hidden"></div>
       <div class="progress hidden" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div><span id="progress-text"></span></div>
     </div>
