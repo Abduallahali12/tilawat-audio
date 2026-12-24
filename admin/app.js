@@ -206,7 +206,67 @@ function b64decode(b64) {
   return new TextDecoder().decode(bytes);
 }
 
-/* ---------------- الدخول ---------------- */
+/* ---------------- الدخول والقفل ---------------- */
+
+const AUTH = {
+  token: 'tilawat_admin_token_v1',
+  lock: 'tilawat_admin_lock_v1',
+  session: 'tilawat_admin_token_session_v1',
+  tries: 'tilawat_admin_tries_v1',
+};
+
+const b64 = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+const unb64 = (str) => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+
+async function deriveKey(pass, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+}
+
+async function sealToken(token, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pass, salt);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(token));
+  return { v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+
+async function openToken(rec, pass) {
+  const key = await deriveKey(pass, unb64(rec.salt));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.ct));
+  return new TextDecoder().decode(pt);
+}
+
+function showStep(id) {
+  ['step-token', 'step-passcode', 'step-unlock', 'step-recover'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.classList.toggle('hidden', s !== id);
+  });
+}
+
+function showLoginScreen(step) {
+  document.getElementById('app-screen').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  showStep(step);
+}
+
+function hideLoginScreen() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-screen').classList.remove('hidden');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('hidden', !msg);
+}
 
 async function verifyToken(token) {
   const user = await api('/user', { token });
@@ -217,45 +277,162 @@ async function verifyToken(token) {
   return { user, repo };
 }
 
+async function enterWithToken(token) {
+  const { user } = await verifyToken(token);
+  state.token = token;
+  state.user = user;
+  hideLoginScreen();
+  document.getElementById('user-chip').textContent = user ? `@${user.login}` : '';
+  setSync('جارٍ التحميل…', 'busy');
+  await loadContent();
+}
+
+/* --- خطوات الدخول --- */
+
+let pendingToken = null;
+
 async function doLogin() {
-  const btn = $('#login-btn');
-  const err = $('#login-error');
-  const token = $('#token-input').value.trim();
-  err.classList.add('hidden');
-  if (!token) { err.textContent = 'الصق الرمز أولًا.'; err.classList.remove('hidden'); return; }
-  btn.disabled = true; btn.textContent = 'جارٍ التحقق…';
+  const btn = document.getElementById('login-btn');
+  const token = document.getElementById('token-input').value.trim();
+  showError('login-error', '');
+  if (!token) { showError('login-error', 'الصق الرمز أولًا.'); return; }
+  btn.disabled = true;
+  btn.textContent = 'جارٍ التحقق…';
   try {
-    const { user } = await verifyToken(token);
-    state.token = token;
-    state.user = user;
-    localStorage.setItem(LS.token, token);
-    await enterApp();
+    await verifyToken(token);
+    pendingToken = token;
+    showStep('step-passcode');
   } catch (e) {
-    err.textContent = e.status === 401
-      ? 'الرمز غير صحيح أو منتهي. أنشئ رمزًا جديدًا من صفحة GitHub.'
-      : (e.message || 'تعذّر الدخول.');
-    err.classList.remove('hidden');
+    showError('login-error', e.status === 401
+      ? 'الرمز غير صحيح أو منتهي. أنشئ رمزًا جديدًا من GitHub.'
+      : (e.message || 'تعذّر التحقق.'));
   } finally {
-    btn.disabled = false; btn.textContent = 'دخول';
+    btn.disabled = false;
+    btn.textContent = 'تحقق وادخل';
+  }
+}
+
+async function savePasscode() {
+  const p1 = document.getElementById('pass1').value;
+  const p2 = document.getElementById('pass2').value;
+  showError('pass-error', '');
+  if (p1.length < 6) { showError('pass-error', 'كلمة السر ٦ أحرف على الأقل.'); return; }
+  if (p1 !== p2) { showError('pass-error', 'الكلمتان غير متطابقتين.'); return; }
+  const btn = document.getElementById('pass-save');
+  btn.disabled = true;
+  btn.textContent = 'جارٍ الحفظ…';
+  try {
+    const sealed = await sealToken(pendingToken, p1);
+    localStorage.setItem(AUTH.lock, JSON.stringify(sealed));
+    localStorage.removeItem(AUTH.token);
+    await enterWithToken(pendingToken);
+    toast('تم تفعيل قفل الجهاز', 'ok');
+  } catch (e) {
+    showError('pass-error', e.message || 'تعذّر حفظ القفل.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'حفظ القفل والدخول';
+  }
+}
+
+function lockState() {
+  try { return JSON.parse(localStorage.getItem(AUTH.lock) || 'null'); } catch { return null; }
+}
+
+function triesState() {
+  try { return JSON.parse(localStorage.getItem(AUTH.tries) || '{"n":0,"until":0}'); } catch { return { n: 0, until: 0 }; }
+}
+
+async function doUnlock() {
+  const rec = lockState();
+  if (!rec) { showLoginScreen('step-token'); return; }
+  const t = triesState();
+  if (t.until && Date.now() < t.until) {
+    const wait = Math.ceil((t.until - Date.now()) / 1000);
+    showError('unlock-error', `محاولات كثيرة. انتظر ${wait} ثانية.`);
+    return;
+  }
+  const pass = document.getElementById('unlock-input').value;
+  showError('unlock-error', '');
+  const btn = document.getElementById('unlock-btn');
+  btn.disabled = true;
+  btn.textContent = 'جارٍ الفتح…';
+  try {
+    const token = await openToken(rec, pass);
+    sessionStorage.setItem(AUTH.session, token);
+    localStorage.setItem(AUTH.tries, JSON.stringify({ n: 0, until: 0 }));
+    await enterWithToken(token);
+  } catch (e) {
+    const n = (t.n || 0) + 1;
+    const until = n >= 5 ? Date.now() + 60000 : 0;
+    localStorage.setItem(AUTH.tries, JSON.stringify({ n: until ? 0 : n, until }));
+    showError('unlock-error', until
+      ? 'خمس محاولات خاطئة. انتظر دقيقة.'
+      : `كلمة السر غير صحيحة (محاولة ${n} من ٥).`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'فتح';
+  }
+}
+
+async function doRecover() {
+  const token = document.getElementById('recover-token').value.trim();
+  showError('recover-error', '');
+  if (!token) { showError('recover-error', 'الصق الرمز.'); return; }
+  const btn = document.getElementById('recover-btn');
+  btn.disabled = true;
+  btn.textContent = 'جارٍ التحقق…';
+  try {
+    await verifyToken(token);
+    localStorage.removeItem(AUTH.lock);
+    localStorage.removeItem(AUTH.token);
+    localStorage.setItem(AUTH.tries, JSON.stringify({ n: 0, until: 0 }));
+    pendingToken = token;
+    showStep('step-passcode');
+    toast('تم التحقق — اضبط كلمة سر جديدة', 'ok');
+  } catch (e) {
+    showError('recover-error', e.status === 401 ? 'رمز غير صحيح أو منتهي.' : (e.message || 'تعذّر التحقق.'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'تحقق وأعد الضبط';
   }
 }
 
 function logout() {
-  if (!confirm('حذف الرمز من هذا المتصفح؟ ستحتاج إلى لصقه مرة أخرى للدخول.')) return;
-  localStorage.removeItem(LS.token);
-  state.token = ''; state.user = null; state.content = null;
-  $('#app-screen').classList.add('hidden');
-  $('#login-screen').classList.remove('hidden');
-  $('#token-input').value = '';
+  if (!confirm('خروج من اللوحة على هذا المتصفح؟')) return;
+  localStorage.removeItem(AUTH.token);
+  localStorage.removeItem(AUTH.lock);
+  localStorage.removeItem(AUTH.tries);
+  sessionStorage.removeItem(AUTH.session);
+  state.token = ''; state.user = null; state.content = null; state.sha = null;
+  pendingToken = null;
+  document.getElementById('token-input').value = '';
+  document.getElementById('unlock-input').value = '';
+  showLoginScreen('step-token');
 }
 
-async function enterApp() {
-  $('#login-screen').classList.add('hidden');
-  $('#app-screen').classList.remove('hidden');
-  $('#user-chip').textContent = state.user ? `@${state.user.login}` : '';
-  $('#pages-link').href = CFG.pagesUrl + 'admin/';
-  setSync('جارٍ التحميل…', 'busy');
-  await loadContent();
+function lockNow() {
+  const rec = lockState();
+  if (!rec) { toast('لا يوجد قفل على هذا الجهاز. اعمل خروج ثم ادخل من جديد واضبط كلمة سر.', 'err'); return; }
+  sessionStorage.removeItem(AUTH.session);
+  state.token = ''; state.user = null; state.content = null; state.sha = null;
+  document.getElementById('unlock-input').value = '';
+  showLoginScreen('step-unlock');
+}
+
+async function boot() {
+  const lock = lockState();
+  const sessionToken = sessionStorage.getItem(AUTH.session);
+  const storedToken = localStorage.getItem(AUTH.token);
+
+  if (sessionToken) {
+    try { await enterWithToken(sessionToken); return; } catch { sessionStorage.removeItem(AUTH.session); }
+  }
+  if (lock) { showLoginScreen('step-unlock'); return; }
+  if (storedToken) {
+    try { await enterWithToken(storedToken); return; } catch { localStorage.removeItem(AUTH.token); }
+  }
+  showLoginScreen('step-token');
 }
 
 /* ---------------- المحتوى ---------------- */
@@ -908,6 +1085,14 @@ async function uploadDirect(file, sectionId, onProgress) {
 function bindChrome() {
   $('#login-btn').addEventListener('click', doLogin);
   $('#token-input').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  $('#pass-save').addEventListener('click', savePasscode);
+  $('#pass2').addEventListener('keydown', e => { if (e.key === 'Enter') savePasscode(); });
+  $('#unlock-btn').addEventListener('click', doUnlock);
+  $('#unlock-input').addEventListener('keydown', e => { if (e.key === 'Enter') doUnlock(); });
+  $('#forgot-link').addEventListener('click', e => { e.preventDefault(); showStep('step-recover'); });
+  $('#recover-btn').addEventListener('click', doRecover);
+  $('#recover-cancel').addEventListener('click', e => { e.preventDefault(); showStep('step-unlock'); });
+  $('#lock-btn').addEventListener('click', lockNow);
   $('#logout-btn').addEventListener('click', logout);
   $('#reload-btn').addEventListener('click', async () => { setSync('جارٍ التحميل…', 'busy'); await loadContent(); });
   $('#search').addEventListener('input', e => { state.query = e.target.value; renderList(); });
@@ -918,15 +1103,5 @@ function bindChrome() {
 (async function init() {
   bindChrome();
   bindDialog();
-  if (state.token) {
-    try {
-      const { user } = await verifyToken(state.token);
-      state.user = user;
-      await enterApp();
-      return;
-    } catch (e) {
-      if (e.status === 401) { localStorage.removeItem(LS.token); state.token = ''; }
-    }
-  }
-  $('#login-screen').classList.remove('hidden');
+  await boot();
 })();

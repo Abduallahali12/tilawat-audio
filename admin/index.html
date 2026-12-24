@@ -23,32 +23,74 @@
       <p class="sub">تطبيق الشيخ د. أحمد بن طالب حميد</p>
     </div>
 
-    <div class="steps">
-      <h2>الدخول بحساب GitHub</h2>
+    <!-- ١) رمز الوصول -->
+    <div id="step-token" class="steps hidden">
+      <h2>رمز الوصول من GitHub</h2>
       <ol>
         <li>
-          اضغط الزر التالي. ستفتح صفحة إنشاء الرمز في حسابك <span class="muted">(Abduallahali12)</span> والصلاحية <code>public_repo</code> محددة مسبقًا.
-          <a class="btn outline small" href="https://github.com/settings/tokens/new?scopes=public_repo&description=%D9%84%D9%88%D8%AD%D8%A9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA" target="_blank" rel="noopener">فتح صفحة إنشاء الرمز</a>
+          اضغط الزر التالي. ستفتح صفحة إنشاء الرمز في حسابك <span class="muted">(Abduallahali12)</span>.
+          <a class="btn outline small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">فتح صفحة إنشاء الرمز</a>
         </li>
-        <li>انزل لأسفل الصفحة واضغط <code>Generate token</code>.</li>
-        <li>انسخ الرمز الذي يظهر (يبدأ بـ <code>ghp_</code>) والصقه هنا مرة واحدة.</li>
+        <li>
+          في الصفحة: الاسم <code>لوحة الإدارة</code>، والمدة سنة، و<b>Repository access</b> = <code>Only select repositories</code> ثم
+          <code>Abduallahali12/tilawat-audio</code>، ومن <b>Permissions</b> ← <code>Contents</code> اختر <code>Read and write</code>.
+        </li>
+        <li>اضغط <code>Generate token</code> وانسخ الرمز (يبدأ بـ <code>github_pat_</code>).</li>
       </ol>
-      <details class="adv">
-        <summary>طريقة بديلة أكثر تحديدًا (رمز لمستودع واحد فقط)</summary>
-        <p>
-          من <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة الرموز المحددة</a>:
-          الاسم <code>لوحة الإدارة</code>، المدة سنة، <b>Repository access</b> = <code>Only select repositories</code> ثم
-          <code>Abduallahali12/tilawat-audio</code>، ومن <b>Permissions</b> ← <code>Contents</code> اختر <code>Read and write</code>،
-          ثم <code>Generate token</code>.
-        </p>
-      </details>
       <label class="field">
-        <span>رمز الوصول (يبدأ بـ github_pat_)</span>
-        <input id="token-input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ghp_… أو github_pat_…">
+        <span>رمز الوصول</span>
+        <input id="token-input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
       </label>
-      <button id="login-btn" class="btn primary wide">دخول</button>
       <p id="login-error" class="error hidden"></p>
-      <p class="muted small">الرمز يُحفظ في هذا المتصفح فقط، ولا يُرسل لأي مكان غير GitHub. يمكنك حذفه في أي وقت من زر «خروج».</p>
+      <button id="login-btn" class="btn primary wide">تحقق وادخل</button>
+      <p class="muted small">الرمز يُحفظ في هذا المتصفح فقط، ولا يُرسل لأي مكان غير GitHub.</p>
+    </div>
+
+    <!-- ٢) قفل الجهاز بكلمة سر -->
+    <div id="step-passcode" class="steps hidden">
+      <h2>اقفل الجهاز بكلمة سر</h2>
+      <p class="muted small">
+        الرمز يُخزَّن <b>مشفَّرًا</b> على هذا الجهاز، ولا يُفتح إلا بكلمتك. تُطلب منك عند كل تشغيل جديد للمتصفح.
+        لو نسيتها: من شاشة القفل اضغط «نسيت الكلمة؟» — الاسترجاع برمز الوصول نفسه.
+      </p>
+      <label class="field">
+        <span>كلمة السر (٦ أحرف على الأقل)</span>
+        <input id="pass1" type="password" autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span>تأكيد كلمة السر</span>
+        <input id="pass2" type="password" autocomplete="new-password">
+      </label>
+      <p id="pass-error" class="error hidden"></p>
+      <button id="pass-save" class="btn primary wide">حفظ القفل والدخول</button>
+    </div>
+
+    <!-- ٣) فتح القفل -->
+    <div id="step-unlock" class="steps hidden">
+      <h2>افتح القفل</h2>
+      <label class="field">
+        <span>كلمة السر</span>
+        <input id="unlock-input" type="password" autocomplete="current-password">
+      </label>
+      <p id="unlock-error" class="error hidden"></p>
+      <button id="unlock-btn" class="btn primary wide">فتح</button>
+      <p class="muted small"><a href="#" id="forgot-link">نسيت الكلمة؟</a></p>
+    </div>
+
+    <!-- ٤) استرجاع -->
+    <div id="step-recover" class="steps hidden">
+      <h2>استرجاع</h2>
+      <p class="muted small">
+        المفتاح الحقيقي هو رمز الوصول نفسه. الصقه هنا من جديد للتحقق من ملكيتك، وبعدها تضع كلمة سر جديدة.
+        (لو الرمز مش معك: أنشئ واحدًا جديدًا من GitHub وألغِ القديم.)
+      </p>
+      <label class="field">
+        <span>رمز الوصول</span>
+        <input id="recover-token" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <p id="recover-error" class="error hidden"></p>
+      <button id="recover-btn" class="btn primary wide">تحقق وأعد الضبط</button>
+      <p class="muted small"><a href="#" id="recover-cancel">رجوع</a></p>
     </div>
   </div>
 </section>
@@ -72,6 +114,7 @@
       <a id="repo-link" class="btn ghost small" href="https://github.com/Abduallahali12/tilawat-audio" target="_blank" rel="noopener">المستودع</a>
       <button id="reload-btn" class="btn ghost small">تحديث</button>
       <span id="user-chip" class="user-chip"></span>
+      <button id="lock-btn" class="btn ghost small">قفل</button>
       <button id="logout-btn" class="btn ghost small danger">خروج</button>
     </div>
   </header>
