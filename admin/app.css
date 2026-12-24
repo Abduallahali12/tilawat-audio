@@ -304,3 +304,6 @@ a.thumb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (max-width:800px){
   a.thumb{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
 }
+
+/* شارة «الملف مفقود» — نتيجة فحص الروابط */
+.badge.missing{background:rgba(224,113,107,.18);border-color:rgba(224,113,107,.55);color:#F0A9A4}

@@ -2,7 +2,7 @@
    كل الكتابة تمرّ على GitHub API من المتصفح برمز المستخدم المحفوظ محليًا. */
 
 /** نسخة اللوحة — تظهر في الفوتر، وتتغيّر مع كل نشر (وكمان بتروّح كاش app.js/app.css). */
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 
 const CFG = {
   owner: 'Abduallahali12',
@@ -622,6 +622,7 @@ function renderList() {
           ${m.size ? `<span class="dot">·</span><span>${bytes(m.size)}</span>` : ''}
           ${m.parts && m.parts.length ? `<span class="dot">·</span><span>${AR.format(m.parts.length)} أجزاء</span>` : ''}
           <span class="badge ${m.published ? 'on' : 'off'}">${m.published ? 'منشور' : 'غير منشور'}</span>
+          ${m.missing ? '<span class="badge missing">الملف مفقود</span>' : ''}
         </div>
       </div>
       <div class="item-actions">
@@ -705,6 +706,35 @@ async function moveMaterial(id, delta) {
   const to = from + delta;
   if (from < 0 || to < 0 || to >= list.length) return;
   await reorder(id, list[to].id);
+}
+
+/** فحص روابط المواد الظاهرة: أي رابط بيرجّع 404/410 بيتعلّم «الملف مفقود» — عشان ما يتكرر بصمت. */
+async function checkLinks() {
+  const list = visibleMaterials().slice(0, 200);
+  if (!list.length) { toast('مفيش مواد في القسم ده', 'err'); return; }
+  const btn = $('#check-links');
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الفحص…'; }
+  let checked = 0, missing = 0;
+  const queue = list.slice();
+  const worker = async () => {
+    while (queue.length) {
+      const item = queue.shift();
+      if (!item) break;
+      if (!item.url) { item.missing = true; missing += 1; checked += 1; continue; }
+      try {
+        const res = await fetch(item.url, { method: 'HEAD', redirect: 'follow' });
+        item.missing = res.status === 404 || res.status === 410;
+      } catch {
+        item.missing = false; // فشل شبكة مش دليل إن الملف مفقود
+      }
+      if (item.missing) missing += 1;
+      checked += 1;
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+  render();
+  if (btn) { btn.disabled = false; btn.textContent = 'فحص الروابط'; }
+  toast(missing ? `${AR.format(missing)} ملف مفقود من ${AR.format(checked)}` : `كل الروابط سليمة (${AR.format(checked)})`, missing ? 'err' : 'ok');
 }
 
 async function togglePublish(id) {
@@ -830,6 +860,8 @@ async function loadAssets(sectionId) {
 
 function bindDialog() {
   $('#add-btn').addEventListener('click', () => void openDialog());
+  const checkBtn = $('#check-links');
+  if (checkBtn) checkBtn.addEventListener('click', () => void checkLinks());
   $('#empty').addEventListener('click', e => { if (e.target.dataset.action === 'add') void openDialog(); });
   $('#cancel-btn').addEventListener('click', closeDialog);
   $('#dialog').addEventListener('click', e => { if (e.target.id === 'dialog') closeDialog(); });
