@@ -2,7 +2,7 @@
    كل الكتابة تمرّ على GitHub API من المتصفح برمز المستخدم المحفوظ محليًا. */
 
 /** نسخة اللوحة — تظهر في الفوتر، وتتغيّر مع كل نشر (وكمان بتروّح كاش app.js/app.css). */
-const APP_VERSION = 'v6';
+const APP_VERSION = 'v7';
 
 const CFG = {
   owner: 'Abduallahali12',
@@ -454,6 +454,7 @@ async function loadContent() {
     state.base = JSON.parse(JSON.stringify(state.content));
     setSync('محفوظ', 'ok');
     render();
+    void autoCheckVisible();
   } catch (e) {
     if (e.status === 404) {
       state.content = emptyContent();
@@ -628,6 +629,7 @@ function renderList() {
       <div class="item-actions">
         <button class="icon-btn" data-act="toggle">${m.published ? 'إلغاء النشر' : 'نشر'}</button>
         <button class="icon-btn" data-act="edit">تعديل</button>
+        ${m.missing ? '<button class="icon-btn fix" data-act="fix" title="أعد رفع الملف — هيتحفظ بنفس مسار المادة">إصلاح</button>' : ''}
         <button class="icon-btn del" data-act="del">حذف</button>
       </div>
       <a class="icon-btn" href="${esc(m.url || '#')}" target="_blank" rel="noopener" title="فتح الملف">↗</a>
@@ -671,6 +673,7 @@ function bindRows() {
       if (act === 'edit') void openDialog(id);
       if (act === 'del') removeMaterial(id);
       if (act === 'up' || act === 'down') void moveMaterial(id, act === 'up' ? -1 : 1);
+      if (act === 'fix') void openDialog(id);
     }));
   });
 }
@@ -706,6 +709,32 @@ async function moveMaterial(id, delta) {
   const to = from + delta;
   if (from < 0 || to < 0 || to >= list.length) return;
   await reorder(id, list[to].id);
+}
+
+/** فحص تلقائي هادي بعد التحميل: القسم الظاهر بس، وبحد أقصى ٤٠ رابط — بلا توست إلا لو فيه مفقود. */
+let autoCheckToken = 0;
+async function autoCheckVisible() {
+  const token = ++autoCheckToken;
+  const list = visibleMaterials().slice(0, 40);
+  if (!list.length) return;
+  let missing = 0;
+  const queue = list.slice();
+  const worker = async () => {
+    while (queue.length) {
+      const item = queue.shift();
+      if (!item || token !== autoCheckToken) return;
+      if (!item.url) { item.missing = true; missing += 1; continue; }
+      try {
+        const res = await fetch(item.url, { method: 'HEAD', redirect: 'follow' });
+        item.missing = res.status === 404 || res.status === 410;
+        if (item.missing) missing += 1;
+      } catch { /* فشل شبكة مش دليل إن الملف مفقود */ }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (token !== autoCheckToken) return;
+  render();
+  if (missing) toast(`${AR.format(missing)} ملف مفقود في القسم ده — اضغط «إصلاح» على المادة`, 'err');
 }
 
 /** فحص روابط المواد الظاهرة: أي رابط بيرجّع 404/410 بيتعلّم «الملف مفقود» — عشان ما يتكرر بصمت. */
@@ -953,6 +982,8 @@ async function onSubmit(e) {
     // editingId جاي من data-id كنص، وm.id رقم من nextId() — المقارنة لازم تكون كنصوص،
     // وإلا التعديل بيدخل مسار «إضافة» ويعمل نسخة جديدة (أمر عبد الله ٢٤ ديسمبر ٢٠٢٦).
     const existing = editingId ? state.content.materials.find(m => String(m.id) === String(editingId)) : null;
+    // المعرّف بيتحدد قبل الرفع: المسار مشتق منه، فإعادة الرفع بتكتب على نفس الملف.
+    const targetId = existing ? existing.id : nextId();
     let fileInfo = null;
 
     if (state.file) {
@@ -962,7 +993,7 @@ async function onSubmit(e) {
       }
       btn.textContent = 'جارٍ الرفع…';
       $('#progress-wrap').classList.remove('hidden');
-      fileInfo = await uploadDirect(f, section, (p, label) => {
+      fileInfo = await uploadDirect(f, section, targetId, (p, label) => {
         $('#progress-bar').style.width = `${Math.round(p * 100)}%`;
         $('#progress-text').textContent = label;
       });
@@ -994,7 +1025,7 @@ async function onSubmit(e) {
       }
     } else {
       const item = {
-        id: nextId(),
+        id: targetId,
         section,
         title,
         kind: kindSel === 'auto' ? (fileInfo ? fileInfo.kind : kindFromName(url)) : kindSel,
@@ -1114,7 +1145,7 @@ function fileToBase64(file, onProgress) {
   });
 }
 
-function putFileXHR(path, b64, onProgress) {
+function putFileXHR(path, b64, onProgress, sha) {
   return new Promise((resolve, reject) => {
     const url = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/` +
       path.split('/').map(encodeURIComponent).join('/');
@@ -1132,7 +1163,7 @@ function putFileXHR(path, b64, onProgress) {
     };
     xhr.onerror = () => reject(new Error('انقطع الاتصال أثناء الرفع.'));
     xhr.ontimeout = () => reject(new Error('انتهت مهلة الرفع.'));
-    xhr.send(JSON.stringify({ message: `رفع ملف: ${path.split('/').pop()}`, content: b64, branch: CFG.branch }));
+    xhr.send(JSON.stringify({ message: `رفع ملف: ${path.split('/').pop()}`, content: b64, branch: CFG.branch, ...(sha ? { sha } : {}) }));
   });
 }
 
@@ -1145,12 +1176,29 @@ async function sha256(file) {
   } catch { return null; }
 }
 
-async function uploadDirect(file, sectionId, onProgress) {
+/** مسار الملف الثابت: هوية المادة هي اللي بتحدد الاسم، مش اسم الملف من الجهاز. */
+function stableMediaPath(sectionId, materialId, originalName) {
+  const base = String(originalName || '').split(/[?#]/)[0].split(/[\\/]/).pop() || '';
+  const dot = base.lastIndexOf('.');
+  const raw = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
+  const ext = /^[a-z0-9]{1,8}$/.test(raw) ? raw : 'bin';
+  return `media/${sectionId}/${materialId}.${ext}`;
+}
+
+async function existingFileSha(path) {
+  try {
+    const res = await api(`/repos/${CFG.owner}/${CFG.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${CFG.branch}`);
+    return res && res.sha ? res.sha : null;
+  } catch { return null; }
+}
+
+async function uploadDirect(file, sectionId, materialId, onProgress) {
   onProgress(0.05, 'تجهيز الملف…');
   const b64 = await fileToBase64(file, p => onProgress(0.05 + p * 0.25, 'قراءة الملف…'));
-  const name = `${Date.now().toString(36)}-${safeName(file.name)}`;
-  const path = `${CFG.mediaDir}/${sectionId}/${name}`;
-  await putFileXHR(path, b64, p => onProgress(0.3 + p * 0.68, `جارٍ الرفع… ${Math.round(p * 100)}%`));
+  const path = stableMediaPath(sectionId, materialId, file.name);
+  const name = path.split('/').pop();
+  const sha = await existingFileSha(path);
+  await putFileXHR(path, b64, p => onProgress(0.3 + p * 0.68, `جارٍ الرفع… ${Math.round(p * 100)}%`), sha);
   onProgress(1, 'تم الرفع');
   return {
     url: `${CFG.pagesBase}${path.split('/').map(encodeURIComponent).join('/')}`,

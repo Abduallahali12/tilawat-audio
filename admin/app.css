@@ -307,3 +307,6 @@ a.thumb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* شارة «الملف مفقود» — نتيجة فحص الروابط */
 .badge.missing{background:rgba(224,113,107,.18);border-color:rgba(224,113,107,.55);color:#F0A9A4}
+
+/* زر «إصلاح» للمادة اللي ملفها مفقود */
+.icon-btn.fix{border-color:rgba(201,169,97,.7);color:var(--gold-soft)}
