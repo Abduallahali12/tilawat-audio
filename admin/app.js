@@ -2,7 +2,7 @@
    كل الكتابة تمرّ على GitHub API من المتصفح برمز المستخدم المحفوظ محليًا. */
 
 /** نسخة اللوحة — تظهر في الفوتر، وتتغيّر مع كل نشر (وكمان بتروّح كاش app.js/app.css). */
-const APP_VERSION = 'v4';
+const APP_VERSION = 'v5';
 
 const CFG = {
   owner: 'Abduallahali12',
@@ -611,7 +611,9 @@ function renderList() {
         <button class="icon-btn" data-act="up" aria-label="طلّع" title="طلّع" ${isFirst ? 'disabled' : ''}>▲</button>
         <button class="icon-btn" data-act="down" aria-label="نزّل" title="نزّل" ${isLast ? 'disabled' : ''}>▼</button>
       </div>
-      <span class="thumb">${KIND_ICON[kind] || '◈'}</span>
+      ${m.url
+        ? `<a class="thumb" href="${esc(m.url)}" target="_blank" rel="noopener" title="معاينة الملف" aria-label="معاينة ${esc(m.title)}">${KIND_ICON[kind] || '◈'}</a>`
+        : `<span class="thumb" title="لا يوجد ملف للمعاينة">${KIND_ICON[kind] || '◈'}</span>`}
       <div class="item-main">
         <div class="item-title">${esc(m.title)}</div>
         <div class="item-sub">

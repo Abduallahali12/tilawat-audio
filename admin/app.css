@@ -296,3 +296,11 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
   .hint-desktop{display:none}
   .hint-mobile{display:inline}
 }
+
+/* المصغّرة بقت زر معاينة حقيقي (رابط لملف المادة) — أمر عبد الله ٢٤ ديسمبر ٢٠٢٦. */
+a.thumb{text-decoration:none;color:inherit;cursor:pointer}
+a.thumb:hover{border-color:var(--gold);background:rgba(201,169,97,.12)}
+a.thumb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:800px){
+  a.thumb{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+}
