@@ -1,6 +1,9 @@
 /* لوحة إدارة التلاوات — بلا سيرفر وبلا أدوات بناء.
    كل الكتابة تمرّ على GitHub API من المتصفح برمز المستخدم المحفوظ محليًا. */
 
+/** نسخة اللوحة — تظهر في الفوتر، وتتغيّر مع كل نشر (وكمان بتروّح كاش app.js/app.css). */
+const APP_VERSION = 'v4';
+
 const CFG = {
   owner: 'Abduallahali12',
   repo: 'tilawat-audio',
@@ -596,11 +599,18 @@ function renderList() {
   const empty = $('#empty');
   empty.classList.toggle('hidden', list.length > 0);
   $('#hint').classList.toggle('hidden', list.length === 0);
-  ul.innerHTML = list.map(m => {
+  const canDrag = window.innerWidth > 800;
+  ul.innerHTML = list.map((m, index) => {
     const kind = m.kind || 'other';
+    const isFirst = index === 0;
+    const isLast = index === list.length - 1;
     return `
-    <li class="item" draggable="true" data-id="${esc(m.id)}">
+    <li class="item" draggable="${canDrag ? 'true' : 'false'}" data-id="${esc(m.id)}">
       <span class="handle" title="اسحب للترتيب">⠿</span>
+      <div class="reorder">
+        <button class="icon-btn" data-act="up" aria-label="طلّع" title="طلّع" ${isFirst ? 'disabled' : ''}>▲</button>
+        <button class="icon-btn" data-act="down" aria-label="نزّل" title="نزّل" ${isLast ? 'disabled' : ''}>▼</button>
+      </div>
       <span class="thumb">${KIND_ICON[kind] || '◈'}</span>
       <div class="item-main">
         <div class="item-title">${esc(m.title)}</div>
@@ -657,6 +667,7 @@ function bindRows() {
       if (act === 'toggle') togglePublish(id);
       if (act === 'edit') void openDialog(id);
       if (act === 'del') removeMaterial(id);
+      if (act === 'up' || act === 'down') void moveMaterial(id, act === 'up' ? -1 : 1);
     }));
   });
 }
@@ -683,6 +694,15 @@ async function reorder(fromId, toId) {
   render();
   await saveContent(`ترتيب مواد قسم ${sectionTitle(sectionId)}`);
   toast('تم حفظ الترتيب', 'ok');
+}
+
+/** تحريك مادة خطوة واحدة — نفس reorder() بتاعة السحب، بس بالأزرار (لمس). */
+async function moveMaterial(id, delta) {
+  const list = visibleMaterials();
+  const from = list.findIndex(m => String(m.id) === String(id));
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= list.length) return;
+  await reorder(id, list[to].id);
 }
 
 async function togglePublish(id) {
@@ -713,7 +733,11 @@ async function removeMaterial(id) {
     }
     state.content.materials = state.content.materials.filter(x => String(x.id) !== String(id));
     const ok = await saveContent(`حذف: ${m.title}`);
-    if (ok) { render(); toast('تم الحذف', 'ok'); }
+    // ما نعلنش نجاح قبل ما نتأكد إن القيد اختفى فعلًا من القائمة (كان بيطلع توست كاذب).
+    const stillThere = state.content.materials.some(x => String(x.id) === String(id));
+    render();
+    if (ok && !stillThere) { toast('تم الحذف', 'ok'); }
+    else { toast('تعذّر الحذف — المادة لسه موجودة. اعمل تحديث قوي للصفحة (Ctrl+Shift+R) وحاول تاني.', 'err'); }
   } finally {
     setSync('جاهز');
   }
@@ -1125,6 +1149,8 @@ function bindChrome() {
 }
 
 (async function init() {
+  const versionEl = document.getElementById('app-version');
+  if (versionEl) versionEl.textContent = APP_VERSION;
   bindChrome();
   bindDialog();
   await boot();

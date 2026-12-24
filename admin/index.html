@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>لوحة إدارة التلاوات</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 
@@ -129,6 +129,7 @@
       <div class="sidebar-foot">
         <a id="pages-link" href="#" target="_blank" rel="noopener">فتح الصفحة المنشورة</a>
         <a href="https://github.com/Abduallahali12/tilawat-audio/commits/main/content.json" target="_blank" rel="noopener">سجل التغييرات</a>
+        <span id="app-version" class="muted small"></span>
       </div>
     </aside>
 
@@ -155,7 +156,7 @@
       </div>
 
       <ul id="list" class="list"></ul>
-      <p id="hint" class="hint muted small">اسحب الصف من المقبض ⠿ لتغيير الترتيب — الترتيب يُحفظ تلقائيًا.</p>
+      <p id="hint" class="hint muted small"><span class="hint-desktop">اسحب الصف من المقبض ⠿ لتغيير الترتيب — الترتيب يُحفظ تلقائيًا.</span><span class="hint-mobile">استخدم ▲ و▼ لترتيب المواد — الترتيب يُحفظ تلقائيًا.</span></p>
     </main>
   </div>
 </div>
@@ -234,6 +235,6 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
