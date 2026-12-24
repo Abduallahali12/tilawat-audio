@@ -13734,5 +13734,22 @@
   "published": true,
   "notes": "",
   "path": "media/lessons/my118t5r-VID_20261221_105447_752.mp4"
+ },
+ {
+  "id": 2850018,
+  "section": "lessons",
+  "title": "خبنة المعتاز تجربة",
+  "fileName": "my118t5r-VID_20261221_105447_752.mp4",
+  "mediaType": "video/mp4",
+  "fileSize": 0,
+  "url": "https://abduallahali12.github.io/tilawat-audio/media/lessons/my118t5r-VID_20261221_105447_752.mp4",
+  "folderId": null,
+  "lessonGroupId": null,
+  "lessonDate": null,
+  "lessonTime": null,
+  "sortOrder": 4,
+  "updatedAt": "2026-12-24T04:00:46.236Z",
+  "published": true,
+  "notes": ""
  }
 ]
