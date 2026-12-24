@@ -698,17 +698,20 @@ async function togglePublish(id) {
 async function removeMaterial(id) {
   const m = state.content.materials.find(x => String(x.id) === String(id));
   if (!m) return;
-  if (!confirm(`حذف «${m.title}»؟ سيُحذف من القائمة ومن المستودع.`)) return;
+  // الملف ممكن يكون مشترك مع مادة تانية — ما ينمسحش غير لو مفيش حد تاني بيستخدمه.
+  const sharedWith = m.path ? state.content.materials.filter(x => String(x.id) !== String(id) && x.path && x.path === m.path) : [];
+  const sharedNote = sharedWith.length ? ` الملف مستخدم في «${sharedWith[0].title}» فمش هيتحذف.` : '';
+  if (!confirm(`حذف «${m.title}»؟ سيُحذف من القائمة${sharedWith.length ? '' : ' ومن المستودع'}.${sharedNote}`)) return;
   setSync('جارٍ الحذف…', 'busy');
   try {
-    if (m.path) {
+    if (m.path && !sharedWith.length) {
       try { await deleteRepoFile(m.path); } catch (e) { console.warn('file delete', e.message); }
     }
     if (m.assetId) {
       try { await api(`/repos/${CFG.owner}/${CFG.repo}/releases/assets/${m.assetId}`, { method: 'DELETE' }); }
       catch (e) { if (e.status !== 404) console.warn('asset delete', e.message); }
     }
-    state.content.materials = state.content.materials.filter(x => x.id !== id);
+    state.content.materials = state.content.materials.filter(x => String(x.id) !== String(id));
     const ok = await saveContent(`حذف: ${m.title}`);
     if (ok) { render(); toast('تم الحذف', 'ok'); }
   } finally {
@@ -889,7 +892,9 @@ async function onSubmit(e) {
   btn.textContent = 'جارٍ الحفظ…';
   try {
     const editingId = state.editing;
-    const existing = editingId ? state.content.materials.find(m => m.id === editingId) : null;
+    // editingId جاي من data-id كنص، وm.id رقم من nextId() — المقارنة لازم تكون كنصوص،
+    // وإلا التعديل بيدخل مسار «إضافة» ويعمل نسخة جديدة (أمر عبد الله ٢٤ ديسمبر ٢٠٢٦).
+    const existing = editingId ? state.content.materials.find(m => String(m.id) === String(editingId)) : null;
     let fileInfo = null;
 
     if (state.file) {
