@@ -1,0 +1,446 @@
+{
+ "generatedAt": "2026-12-25",
+ "source": "https://prh.gov.sa/ar/علماء-ومشائخ-الحرمين",
+ "muezzins": [
+  {
+   "folderId": 9000001,
+   "sectionId": "adhan-makkah",
+   "name": "أحمد بن عبدالله بصنوي",
+   "short": "أحمد بصنوي",
+   "photoFile": "makkah_ahmad_yansawi.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_ahmad_yansawi.jpg",
+   "photoUrl": null,
+   "recordings": 9
+  },
+  {
+   "folderId": 9000002,
+   "sectionId": "adhan-makkah",
+   "name": "أحمد بن علي النحاس",
+   "short": "أحمد النحاس",
+   "photoFile": "makkah_ahmad_nahas.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_ahmad_nahas.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 9000003,
+   "sectionId": "adhan-makkah",
+   "name": "أحمد بن يونس خوجة",
+   "short": "أحمد خوجة",
+   "photoFile": "makkah_ahmad_khouja.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_ahmad_khouja.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 9000004,
+   "sectionId": "adhan-makkah",
+   "name": "تركي بن طلال الحسني",
+   "short": "تركي الحسني",
+   "photoFile": "makkah_turki_elhosni.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_turki_elhosni.jpg",
+   "photoUrl": null,
+   "recordings": 9
+  },
+  {
+   "folderId": 9000005,
+   "sectionId": "adhan-makkah",
+   "name": "توفيق بن عبدالحفيظ خوج",
+   "short": "توفيق خوج",
+   "photoFile": "makkah_tawfik_khouj.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_tawfik_khouj.jpg",
+   "photoUrl": null,
+   "recordings": 9
+  },
+  {
+   "folderId": 9000006,
+   "sectionId": "adhan-makkah",
+   "name": "حسين بن حسن شحات",
+   "short": "حسين شحات",
+   "photoFile": "makkah_hssine_chahat.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_hssine_chahat.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 90001,
+   "sectionId": "adhan-makkah",
+   "name": "حمد بن أحمد الدغريري",
+   "short": "حمد الدغريري",
+   "photoFile": "makkah_ahmad_daghriri.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_ahmad_daghriri.jpg",
+   "photoUrl": null,
+   "recordings": 8
+  },
+  {
+   "folderId": 9000007,
+   "sectionId": "adhan-makkah",
+   "name": "سامي بن عبدالرحيم ريس",
+   "short": "سامي ريس",
+   "photoFile": "makkah_sami_rayes.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_sami_rayes.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 9000008,
+   "sectionId": "adhan-makkah",
+   "name": "سعيد بن عمر فلاته",
+   "short": "سعيد فلاته",
+   "photoFile": "makkah_said_falata.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_said_falata.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 9000009,
+   "sectionId": "adhan-makkah",
+   "name": "سهيل بن عبدالمالك حافظ",
+   "short": "سهيل حافظ",
+   "photoFile": "makkah_sohayel_hafedh.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_sohayel_hafedh.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 60001,
+   "sectionId": "adhan-makkah",
+   "name": "عبدالله بن أحمد باعفيف",
+   "short": "عبد الله باعفيف",
+   "photoFile": "makkah_abdallah_baafif.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_abdallah_baafif.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000010,
+   "sectionId": "adhan-makkah",
+   "name": "عصام بن علي خان",
+   "short": "عصام خان",
+   "photoFile": "makkah_issam_khan.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_issam_khan.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 9000011,
+   "sectionId": "adhan-makkah",
+   "name": "علي بن أحمد ملا",
+   "short": "علي ملا",
+   "photoFile": "makkah_ali_mala.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_ali_mala.jpg",
+   "photoUrl": null,
+   "recordings": 7
+  },
+  {
+   "folderId": 9000012,
+   "sectionId": "adhan-makkah",
+   "name": "عماد بن علي بقري",
+   "short": "عماد بقري",
+   "photoFile": "makkah_imed_bakri.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_imed_bakri.jpg",
+   "photoUrl": null,
+   "recordings": 8
+  },
+  {
+   "folderId": 9000013,
+   "sectionId": "adhan-makkah",
+   "name": "ماجد بن إبراهيم العباس",
+   "short": "ماجد العباس",
+   "photoFile": "makkah_mejed_elabbes.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_mejed_elabbes.jpg",
+   "photoUrl": null,
+   "recordings": 9
+  },
+  {
+   "folderId": 9000014,
+   "sectionId": "adhan-makkah",
+   "name": "محمد بن أحمد المغربي",
+   "short": "محمد المغربي",
+   "photoFile": "makkah_mohamed_maghrebi1.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_mohamed_maghrebi1.jpg",
+   "photoUrl": null,
+   "recordings": 4
+  },
+  {
+   "folderId": 9000015,
+   "sectionId": "adhan-makkah",
+   "name": "محمد بن أحمد باسعد",
+   "short": "محمد باسعد",
+   "photoFile": "makkah_mohamed_bassaad.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_mohamed_bassaad.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 120002,
+   "sectionId": "adhan-makkah",
+   "name": "محمد بن علي العمري",
+   "short": "محمد العمري",
+   "photoFile": "makkah_mohamed_el_amri.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_mohamed_el_amri.jpg",
+   "photoUrl": null,
+   "recordings": 5
+  },
+  {
+   "folderId": 9000016,
+   "sectionId": "adhan-makkah",
+   "name": "محمد بن علي شاكر",
+   "short": "محمد شاكر",
+   "photoFile": "makkah_mohamed_cheker.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_mohamed_cheker.jpg",
+   "photoUrl": null,
+   "recordings": 6
+  },
+  {
+   "folderId": 9000017,
+   "sectionId": "adhan-makkah",
+   "name": "محمد بن يوسف مؤذن",
+   "short": "محمد مؤذن",
+   "photoFile": "makkah_mohamed_moadhen.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_mohamed_moadhen.jpg",
+   "photoUrl": null,
+   "recordings": 3
+  },
+  {
+   "folderId": 9000018,
+   "sectionId": "adhan-makkah",
+   "name": "نايف بن صالح فيده",
+   "short": "نايف فيده",
+   "photoFile": "makkah_nayef_fayda.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_nayef_fayda.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 390001,
+   "sectionId": "adhan-makkah",
+   "name": "هاشم بن محمد السقاف",
+   "short": "هاشم السقاف",
+   "photoFile": "makkah_hechem_sakaf.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_hechem_sakaf.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000034,
+   "sectionId": "adhan-makkah",
+   "name": "إبراهيم بن عادل المدني",
+   "short": "إبراهيم المدني",
+   "photoFile": "makkah_ibrahim_almadani.png",
+   "photoAsset": "assets/muezzin-cropped2/makkah_ibrahim_almadani.jpg",
+   "photoUrl": null,
+   "recordings": 9
+  },
+  {
+   "folderId": 9000020,
+   "sectionId": "adhan-madinah",
+   "name": "أحمد الأنصاري",
+   "short": "أحمد الأنصاري",
+   "photoFile": "madinah_ahmad_ansari.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_ahmad_ansari.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000021,
+   "sectionId": "adhan-madinah",
+   "name": "أحمد بن محمد عفيفي",
+   "short": "أحمد عفيفي",
+   "photoFile": "madinah_ahmad_afifi.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_ahmad_afifi.jpg",
+   "photoUrl": null,
+   "recordings": 12
+  },
+  {
+   "folderId": 9000022,
+   "sectionId": "adhan-madinah",
+   "name": "أسامة الأخضر",
+   "short": "أسامة الأخضر",
+   "photoFile": "madinah_osama_akhdar.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_osama_akhdar.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000023,
+   "sectionId": "adhan-madinah",
+   "name": "أشرف بن محمد عفيفي",
+   "short": "أشرف عفيفي",
+   "photoFile": "madinah_ashraf_afifi.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_ashraf_afifi.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000024,
+   "sectionId": "adhan-madinah",
+   "name": "أنس بن نزيه الشريف",
+   "short": "أنس الشريف",
+   "photoFile": "madinah_anas_sharif.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_anas_sharif.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000025,
+   "sectionId": "adhan-madinah",
+   "name": "إياد بن أحمد شكري",
+   "short": "إياد شكري",
+   "photoFile": "madinah_eyad_shukry.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_eyad_shukry.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000026,
+   "sectionId": "adhan-madinah",
+   "name": "حسن بن عبدالرحمن خاشقجي",
+   "short": "حسن خاشقجي",
+   "photoFile": "madinah_hassan_kashkji.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_hassan_kashkji.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000027,
+   "sectionId": "adhan-madinah",
+   "name": "د. سامي بن محمد ديولي",
+   "short": "سامي ديولي",
+   "photoFile": "madinah_sami_diwali.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_sami_diwali.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000028,
+   "sectionId": "adhan-madinah",
+   "name": "سعود بن عبدالعزيز بخاري",
+   "short": "سعود بخاري",
+   "photoFile": "madinah_saud_bukhari.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_saud_bukhari.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 540001,
+   "sectionId": "adhan-madinah",
+   "name": "عادل بن عبدالرحمن كاتب",
+   "short": "عادل كاتب",
+   "photoFile": "madinah_adel_katib.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_adel_katib.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000029,
+   "sectionId": "adhan-madinah",
+   "name": "عبدالرحمن بن عبدالله خاشقجي",
+   "short": "عبدالرحمن خاشقجي",
+   "photoFile": "madinah_abdulrahman_kashkji.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_abdulrahman_kashkji.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000030,
+   "sectionId": "adhan-madinah",
+   "name": "عبدالله بن حطاب الحنيني",
+   "short": "عبدالله حنيني",
+   "photoFile": "madinah_abdullah_hanini.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_abdullah_hanini.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 510001,
+   "sectionId": "adhan-madinah",
+   "name": "عبد المجيد بن سلامة السريحي",
+   "short": "عبد المجيد السريحي",
+   "photoFile": "madinah_abdulmajid_suraihi.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_abdulmajid_suraihi.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 9000031,
+   "sectionId": "adhan-madinah",
+   "name": "عصام بن حسين بخاري",
+   "short": "عصام بخاري",
+   "photoFile": "madinah_issam_bukhari.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_issam_bukhari.jpg",
+   "photoUrl": null,
+   "recordings": 9
+  },
+  {
+   "folderId": 210001,
+   "sectionId": "adhan-madinah",
+   "name": "عمر بن نبيل سنبل",
+   "short": "عمر سنبل",
+   "photoFile": "madinah_omar_sanbal.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_omar_sanbal.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 180001,
+   "sectionId": "adhan-madinah",
+   "name": "د. عمر بن يوسف كمال",
+   "short": "عمر كمال",
+   "photoFile": "madinah_omar_kamal.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_omar_kamal.jpg",
+   "photoUrl": null,
+   "recordings": 12
+  },
+  {
+   "folderId": 9000032,
+   "sectionId": "adhan-madinah",
+   "name": "فيصل بن عبدالملك نعمان رحمه الله",
+   "short": "فيصل نعمان",
+   "photoFile": "madinah_faisal_naaman.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_faisal_naaman.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  },
+  {
+   "folderId": 420001,
+   "sectionId": "adhan-madinah",
+   "name": "كامل نجدي رحمه الله",
+   "short": "كامل نجدي",
+   "photoFile": "madinah_kamel_najdi.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_kamel_najdi.jpg",
+   "photoUrl": null,
+   "recordings": 5
+  },
+  {
+   "folderId": 9000033,
+   "sectionId": "adhan-madinah",
+   "name": "محمد بن ماجد حكيم",
+   "short": "محمد حكيم",
+   "photoFile": "madinah_mohammed_hakim.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_mohammed_hakim.jpg",
+   "photoUrl": null,
+   "recordings": 10
+  },
+  {
+   "folderId": 150001,
+   "sectionId": "adhan-madinah",
+   "name": "محمد بن مروان قصاص",
+   "short": "محمد مروان قصاص",
+   "photoFile": "madinah_mohammed_qassas.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_mohammed_qassas.jpg",
+   "photoUrl": null,
+   "recordings": 15
+  },
+  {
+   "folderId": 270001,
+   "sectionId": "adhan-madinah",
+   "name": "مهدي بن يوسف بري",
+   "short": "مهدي بري",
+   "photoFile": "madinah_mahdi_barri.png",
+   "photoAsset": "assets/muezzin-cropped2/madinah_mahdi_barri.jpg",
+   "photoUrl": null,
+   "recordings": 11
+  }
+ ]
+}
