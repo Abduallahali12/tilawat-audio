@@ -12609,11 +12609,13 @@
   "lessonDate": null,
   "lessonTime": null,
   "sortOrder": 48,
-  "updatedAt": "2026-09-16T04:16:56.000Z",
+  "updatedAt": "2026-12-28T19:14:21.938Z",
   "published": true,
   "notes": "",
   "assetId": 893318502,
-  "release": "ruqyah-server-20261217"
+  "release": "ruqyah-server-20261217",
+  "cover": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/ruqyah/covers/1980002.jpg",
+  "coverUrl": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/ruqyah/covers/1980002.jpg"
  },
  {
   "id": 1980001,
