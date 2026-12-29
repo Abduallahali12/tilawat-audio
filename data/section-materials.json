@@ -12861,12 +12861,13 @@
   "lessonDate": null,
   "lessonTime": null,
   "sortOrder": 2,
-  "updatedAt": "2026-09-16T13:55:26.000Z",
+  "updatedAt": "2026-12-29T06:48:20.444Z",
   "published": true,
   "notes": "",
   "assetId": 929305287,
   "release": "scientific-books-20261223",
-  "cover": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/scientific-books/covers/1410002.jpg"
+  "cover": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/scientific-books/covers/1410002.jpg",
+  "coverUrl": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/scientific-books/covers/1410002.jpg"
  },
  {
   "id": 2220001,
