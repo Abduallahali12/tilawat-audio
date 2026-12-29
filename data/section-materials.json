@@ -13786,5 +13786,21 @@
   "updatedAt": "2026-12-29T05:02:56.909Z",
   "cover": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/lessons/covers/2850019.jpg",
   "lessonGroupId": 1
+ },
+ {
+  "id": 2850020,
+  "section": "sermons",
+  "title": "خطبة يوم التغابن",
+  "kind": "video",
+  "mediaType": "video/mp4",
+  "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/content-sermons/2850020.mp4",
+  "path": null,
+  "fileName": "justwafy_20261224__2136183878109016302_1_21361836725962014720.mp4",
+  "size": 58471266,
+  "published": true,
+  "order": 2,
+  "createdAt": "2026-12-29T06:53:20.644Z",
+  "updatedAt": "2026-12-29T06:53:20.644Z",
+  "cover": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/sermons/covers/2850020.jpg"
  }
 ]
