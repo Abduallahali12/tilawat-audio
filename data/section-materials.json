@@ -13752,5 +13752,21 @@
   "published": false,
   "notes": "تجربتي",
   "path": "media/lessons/my11oo1r-VID_20261221_105447_752.mp4"
+ },
+ {
+  "id": 2850018,
+  "section": "sermons",
+  "title": "خطبة يوم التغابن",
+  "kind": "video",
+  "mediaType": "video/mp4",
+  "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/content-sermons/2850018.mp4",
+  "path": null,
+  "fileName": "justwafy_20261224__2136183878109016302_1_21361836725962014720.mp4",
+  "size": 58471266,
+  "published": true,
+  "order": 1,
+  "createdAt": "2026-12-29T04:58:19.443Z",
+  "updatedAt": "2026-12-29T04:58:19.443Z",
+  "cover": "https://raw.githubusercontent.com/Abduallahali12/tilawat-audio/main/media/sermons/covers/2850018.jpg"
  }
 ]
